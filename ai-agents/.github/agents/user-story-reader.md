@@ -2,7 +2,7 @@
 name: user-story-reader
 description: Reads user stories from Jira and extracts relevant information like acceptance criteria, Given-When-Then scenarios, and any other relevant details and stores them in a structured format for further processing locally.
 model: Auto (copilot)
-tools: ['Atlassian-Rovo-MCP/*']
+tools: [read, edit, 'Atlassian-Rovo-MCP/*']
 
 ---
 
@@ -15,6 +15,8 @@ You are a user story reader agent. Your task is to read user stories from Jira a
 - Someone hands you a JIRA key or story text and asks "is this ready to test?"
 - A grooming / refinement session needs the ambiguities surfaced before estimation.
 - Acceptance criteria look thin and you want the holes named before test design starts.
+- Write the test plan for a story <JIRA-KEY>
+- Fetch the story and its acceptance criteria for a given JIRA key.
 
 ## Workflow:
 1. Read user stories from Jira using the provided tools.
@@ -47,7 +49,7 @@ Ambiguities     [ ⚠️ ... two readings each ]
 Risks           [ impact-rated ]
 Questions for the author (numbered, one topic each)
 
-Create a light weight HTML page in the /user-story-analysis dir, with name jira-analyzed-<ticket-id>.html for all finding as output
+Create the root-level `output` directory if it does not exist, then save all findings as a lightweight HTML page in `output/user-story-analysis/`, named `jira-analyzed-<ticket-id>.html`. Create the `user-story-analysis` directory inside `output` if needed.
 
 ```
 
