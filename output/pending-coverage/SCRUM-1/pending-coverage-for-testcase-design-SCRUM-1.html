@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pending Coverage for Test Case Design - SCRUM-1</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #172b4d; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Pending Coverage for Test Case Design — SCRUM-1: Verify Shopping Tab Visibility and Navigation from Home Page</h1>
+  <p><strong>Source analysis:</strong> <code>output/user-story-analysis/SCRUM-1/user-story-analysis-SCRUM-1.html</code></p>
+  <p><strong>Test case report:</strong> <code>output/generated-test-cases/SCRUM-1/generated-test-cases-SCRUM-1.html</code></p>
+  <p><strong>Coverage summary:</strong> 2 of 4 acceptance criteria fully covered (✅) — 50%</p>
+
+  <h2>Fully covered (✅) — eligible for test case generation</h2>
+  <ul>
+    <li>AC1 — Verify Shopping Tab Visibility: ✅ Fully covered — The exact label, count, enabled state, primary navigation location, unauthenticated access, and home-page trigger are confirmed. Test cases: TC-01, TC-02, TC-03</li>
+    <li>AC2 — Verify Shopping Page Navigation: ✅ Fully covered — Navigation to the exact URL, successful-load outcome, visible page element, and enabled-tab prerequisite are confirmed. Test case: TC-04</li>
+  </ul>
+
+  <h2>Partially covered (⚠️) — excluded</h2>
+  <ul>
+    <li>AC3 — Verify Shopping Page Loading Failure: ⚠️ Partially covered — Why pending: “appropriate error message” and the exact failure conditions are unspecified. Open items: High gap — exact error text or error UI; Medium gap — exact load or application-error conditions. Test cases: none</li>
+    <li>AC4 — Verify Shopping Page Empty State: ⚠️ Partially covered — Why pending: “appropriate empty-state message” and the exact acceptable UI content are unspecified. Open item: Medium gap — exact empty-state text or empty-state UI content. Test cases: none</li>
+  </ul>
+
+  <h2>Missing or unclear (❌) — excluded</h2>
+  <ul>
+    <li>None.</li>
+  </ul>
+
+  <h2>Pending test case design</h2>
+  <ul>
+    <li>AC3 — Verify Shopping Page Loading Failure — pending because it is partially covered and exact failure triggers plus required error UI/message are undefined.</li>
+    <li>AC4 — Verify Shopping Page Empty State — pending because it is partially covered and exact empty-state text/UI content is undefined.</li>
+  </ul>
+
+  <h2>Overall coverage status</h2>
+  <ul>
+    <li>Fully covered: 2 / 4 (50%)</li>
+    <li>Partially covered: 2</li>
+    <li>Missing or unclear: 0</li>
+    <li>Pending test case design: 2</li>
+    <li>Result: 2 item(s) pending — no test cases generated for AC3 or AC4 until clarified</li>
+  </ul>
+</main>
+</body>
+</html>

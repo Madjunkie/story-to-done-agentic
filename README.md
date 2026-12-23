@@ -8,10 +8,13 @@ The repository currently provides:
 
 | Capability | Type | Purpose |
 |---|---|---|
-| `user-story-reader` | Agent (`ai-agents/.github/agents/user-story-reader.md`) | Reads a Jira issue through the Atlassian Rovo MCP server, scores every acceptance criterion for readiness, classifies findings into gaps, ambiguities and risks, drafts clarifying questions for the author, and writes a standalone HTML requirement analysis. |
-| `universal-project-documentation` | Skill (`ai-agents/.github/skills/universal-project-documentation/SKILL.md`) | A repeatable procedure for analyzing any repository and creating or updating `README.md`, `PROJECT_ARCHITECTURE.md` and `IMPLEMENTATION_GUIDE.md` without modifying source code. |
+| `user-story-reader` | Agent (`.github/agents/user-story-reader.md`) | Reads a Jira issue through the Atlassian Rovo MCP server, marks every requirement and acceptance criterion with a coverage status (✅ Fully covered / ⚠️ Partially covered / ❌ Missing or unclear), classifies findings into gaps, ambiguities and risks, drafts clarifying questions for the author, and writes a per-ticket standalone HTML requirement analysis. |
+| `test-case-generator` | Agent (`.github/agents/test-case-generator.md`) | Reads a saved requirement analysis, validates the 100% coverage rule, generates draft test cases only for ✅ Fully covered acceptance criteria, writes them per ticket, and documents every excluded or pending item in a pending coverage HTML report. |
+| `universal-project-documentation` | Skill (`.github/skills/universal-project-documentation/SKILL.md`) | A repeatable procedure for analyzing any repository and updating its existing `README.md` without modifying source code or other files. |
 
 **Problem it solves.** Requirement review before test design is usually ad hoc. The `user-story-reader` agent makes the readiness assessment structured and repeatable: every finding is traceable to the ticket, and missing information becomes an explicit gap and clarifying question instead of an invented assumption.
+
+**100% coverage rule.** Test cases are generated only for requirements and acceptance criteria marked ✅ Fully covered by `user-story-reader` and validated as fully covered. Partially covered, missing, unclear or pending items are excluded from test case generation and documented with the reason in `pending-coverage-for-testcase-design-<JIRA-KEY>.html`.
 
 **Intended usage.** QA engineers, test analysts and developers working in a Copilot-enabled environment with access to the team's Jira Cloud site.
 
@@ -20,11 +23,11 @@ The repository currently provides:
 | Technology | Version | Purpose |
 |---|---|---|
 | Markdown with YAML frontmatter | — | Format of agent and skill definitions |
-| GitHub Copilot custom agents | Not pinned; frontmatter sets `model: Auto (copilot)` | Host that loads and executes `user-story-reader.md` |
-| Agent skill (`SKILL.md` convention) | `universal-project-documentation` 1.0.0 (`status: active`) | Reusable, host-loaded instruction set |
+| GitHub Copilot custom agents | Not pinned; frontmatter sets `model: Auto (copilot)` | Host that loads and executes the agent definitions |
+| Agent skill (`SKILL.md` convention) | `universal-project-documentation` 2.1.0 (`status: active`) | Reusable, host-loaded instruction set |
 | Model Context Protocol (MCP), HTTP transport | Remote endpoint `https://mcp.atlassian.com/v2/mcp` | Tool connectivity to Atlassian |
 | Atlassian Rovo MCP server | Hosted (`/v2/mcp` endpoint) | Jira issue retrieval for the agent |
-| HTML5 with embedded CSS | — | Self-contained requirement-analysis reports |
+| HTML5 with embedded CSS | — | Self-contained HTML reports (requirement analysis, test cases, pending coverage) |
 | Git | — | Version control |
 
 No application runtime, package manifest, lockfile, build tool, test framework or CI/CD configuration exists in this repository (verified by inspection).
@@ -32,7 +35,7 @@ No application runtime, package manifest, lockfile, build tool, test framework o
 ## 3. Prerequisites
 
 - An agent host that supports repository custom agents and MCP tools. The existing definition targets GitHub Copilot (`model: Auto (copilot)`, tool namespace `'Atlassian-Rovo-MCP/*'`).
-- Access to the Atlassian Cloud Jira site used by the team. The committed sample artifact references `https://madhukaranreddyturpu-qa.atlassian.net`.
+- Access to the Atlassian Cloud Jira site used by the team (`https://madhukaranreddyturpu-qa.atlassian.net`).
 - Permission to authorize the Atlassian Rovo MCP server through the host's MCP client.
 - Git.
 - A modern web browser to review the generated HTML report (optional).
@@ -48,7 +51,7 @@ There are no dependencies to install — the repository has no package manager f
 
 **MCP server.** `.mcp.json` at the repository root declares the `Atlassian-Rovo-MCP` server (`type: http`, URL `https://mcp.atlassian.com/v2/mcp`). Authorize it from your MCP-capable host on first use. If your host does not read the repository `.mcp.json`, register the same server under the same name (`Atlassian-Rovo-MCP`) in the host's MCP settings so that the agent's `'Atlassian-Rovo-MCP/*'` tool reference resolves.
 
-**Definition discovery.** Copilot-style hosts discover custom agents and skills from the `.github/` directory of the repository root. In this repository the definitions are staged under `ai-agents/.github/`. To use them, either open `ai-agents/` as the workspace root, or deploy `ai-agents/.github/` into the root of the Copilot-enabled repository you work in.
+**Definition discovery.** Copilot-style hosts discover custom agents and skills from the `.github/` directory of the repository root. The definitions live at `.github/agents/` and `.github/skills/`, so open the repository root (`STLC-Agentic-loop`) as the workspace to make the agents available in the host.
 
 **No secrets.** No credentials or tokens are stored in the repository; authentication is delegated to the MCP client.
 
@@ -60,36 +63,43 @@ There are no dependencies to install — the repository has no package manager f
 STLC-Agentic-loop/
 ├── .gitignore                          # Ignores .commandcode/ (local assistant state)
 ├── .mcp.json                           # Declares the Atlassian Rovo MCP server
-├── ai-agents/
-│   └── .github/
-│       ├── agents/
-│       │   └── user-story-reader.md    # Jira requirement-readiness agent
-│       └── skills/
-│           └── universal-project-documentation/
-│               └── SKILL.md            # Repository documentation skill
+├── .github/
+│   ├── agents/
+│   │   ├── user-story-reader.md    # Jira requirement-readiness and coverage agent
+│   │   └── test-case-generator.md  # 100%-coverage-gated test case generator
+│   └── skills/
+│       └── universal-project-documentation/
+│           └── SKILL.md            # Repository documentation skill
 ├── output/
+│   ├── generated-test-cases/
+│   │   └── <JIRA-KEY>/
+│   │       └── generated-test-cases-<JIRA-KEY>.html
+│   ├── pending-coverage/
+│   │   └── <JIRA-KEY>/
+│   │       └── pending-coverage-for-testcase-design-<JIRA-KEY>.html
 │   └── user-story-analysis/
-│       └── jira-analyzed-SCRUM-1.html  # Generated requirement analysis (sample)
-├── README.md
-├── PROJECT_ARCHITECTURE.md
-└── IMPLEMENTATION_GUIDE.md
+│       └── <JIRA-KEY>/
+│           └── user-story-analysis-<JIRA-KEY>.html
+└── README.md
 ```
 
 | Path | Responsibility |
 |---|---|
 | `.mcp.json` | Project-level MCP declaration read by the agent host; registers the Atlassian Rovo MCP server. |
-| `ai-agents/.github/agents/` | Custom agent definitions, one Markdown file per agent with YAML frontmatter. |
-| `ai-agents/.github/skills/` | Repository skills, one directory per skill containing a `SKILL.md`. |
-| `output/user-story-analysis/` | Generated requirement-analysis reports, one self-contained HTML file per Jira ticket. |
+| `.github/agents/` | Custom agent definitions, one Markdown file per agent with YAML frontmatter. |
+| `.github/skills/` | Repository skills, one directory per skill containing a `SKILL.md`. |
+| `output/user-story-analysis/<JIRA-KEY>/` | Per-ticket requirement analysis with a coverage status per acceptance criterion; the folder and file are created automatically when the reader runs. |
+| `output/generated-test-cases/<JIRA-KEY>/` | Per-ticket draft test cases for ✅ Fully covered acceptance criteria only; the folder and file are created automatically when the generator runs. |
+| `output/pending-coverage/<JIRA-KEY>/` | Per-ticket pending coverage report listing fully covered, partially covered, missing or unclear, and pending items with reasons. |
 | `.commandcode/` | Local assistant state; git-ignored and not part of the project's functionality. |
 
-`output/` holds generated artifacts. The committed sample `jira-analyzed-SCRUM-1.html` documents the expected report shape.
+`output/` holds generated artifacts. Each agent creates the `<JIRA-KEY>` subfolder automatically on its first run for a ticket, so outputs from different JIRA tickets never mix or overwrite each other. Files are never stored directly inside the main output folders.
 
 ## 6. Execution Instructions
 
 No build, test, lint, start or report-generation commands exist in the repository — there is nothing executable to run locally.
 
-**Run the agent:**
+**Run the agents:**
 
 1. Open the workspace in the agent host.
 2. Select the `user-story-reader` agent.
@@ -98,33 +108,53 @@ No build, test, lint, start or report-generation commands exist in the repositor
    - `Fetch the story and its acceptance criteria for SCRUM-1`
    - `Is SCRUM-1 ready to test?`
    - `Write the test plan for SCRUM-1`
-4. The agent fetches the issue over MCP, performs the readiness workflow, writes the report and returns a summary.
+4. The agent fetches the issue over MCP, assigns each requirement a coverage status (✅ / ⚠️ / ❌), creates `output/user-story-analysis/<JIRA-KEY>/` automatically, writes `user-story-analysis-<JIRA-KEY>.html`, and returns a summary.
+5. Select the `test-case-generator` agent and send the JIRA key (for example `Generate test cases for SCRUM-1`). It reads the saved analysis, validates the 100% coverage rule, creates `output/generated-test-cases/<JIRA-KEY>/` and `output/pending-coverage/<JIRA-KEY>/` automatically, and writes `generated-test-cases-<JIRA-KEY>.html` plus `pending-coverage-for-testcase-design-<JIRA-KEY>.html`.
 
-**Output contract.** Reports are written to `output/user-story-analysis/jira-analyzed-<ticket-id>.html`; the agent creates missing directories. Each report is standalone and opens directly in a browser.
+**Output contract.**
+
+| Output | Path |
+|---|---|
+| Requirement analysis | `output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html` |
+| Generated test cases | `output/generated-test-cases/<JIRA-KEY>/generated-test-cases-<JIRA-KEY>.html` |
+| Pending coverage report | `output/pending-coverage/<JIRA-KEY>/pending-coverage-for-testcase-design-<JIRA-KEY>.html` |
+
+Each agent creates missing directories under the JIRA-key folder automatically; files are never stored directly in the main output folders. Each report is standalone and opens directly in a browser. Test cases are generated only for acceptance criteria marked ✅ Fully covered and validated as fully covered; all other items are listed in the pending coverage report with the reason they are pending.
+
+**Human review workflow.** Requirement coverage and test case drafts are not final until a human reviews them:
+
+1. `user-story-reader` stops after writing the requirement analysis and presents the summary for coverage/readiness confirmation.
+2. `test-case-generator` writes only eligible test cases and one pending coverage report, then presents each test case for `Accept`, `Reject`, or `Update TC`.
+3. Only after every test case has been reviewed is the generated test case report marked `DONE - Human Review Completed`.
+4. Rejected test cases are removed and the remaining test case IDs are renumbered; updates supplied by the reviewer replace the original test case content exactly.
+
+**Example completed ticket: `SCRUM-1`.** The repository contains a three-stage workflow result for the ScriptedQA Shopping tab story:
+
+| Artifact | Current state |
+|---|---|
+| `output/user-story-analysis/SCRUM-1/user-story-analysis-SCRUM-1.html` | Requirement analysis for the story, with 2 of 4 acceptance criteria fully covered and 2 pending items. |
+| `output/generated-test-cases/SCRUM-1/generated-test-cases-SCRUM-1.html` | Human-reviewed test cases generated only for eligible AC1 and AC2 items; final status is `DONE - Human Review Completed`. |
+| `output/pending-coverage/SCRUM-1/pending-coverage-for-testcase-design-SCRUM-1.html` | Documents AC3 and AC4 as partially covered and identifies the missing detail that prevents test case generation. |
 
 ## 7. Logging and Reporting
 
 The repository has no application logging.
 
-Reporting consists of the requirement-analysis HTML report. Each run writes one file per ticket containing: issue metadata and a Jira link, the readiness verdict (`READY` / `NOT READY`), per-acceptance-criterion readiness (✅ / ⚠️ / ❌), gaps, ambiguities, impact-rated risks, and clarifying questions. Styling is embedded in the file; no external assets are used.
+Reporting consists of HTML reports written per ticket under `output/`:
 
-The committed sample is `output/user-story-analysis/jira-analyzed-SCRUM-1.html`.
+- **Requirement analysis** (`output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html`): issue metadata and Jira link, readiness verdict, coverage summary and per-acceptance-criterion coverage status (✅ Fully covered / ⚠️ Partially covered / ❌ Missing or unclear), gaps, ambiguities, impact-rated risks, and clarifying questions.
+- **Generated test cases** (`output/generated-test-cases/<JIRA-KEY>/generated-test-cases-<JIRA-KEY>.html`): draft test cases only for acceptance criteria that passed the 100% coverage gate.
+- **Pending coverage report** (`output/pending-coverage/<JIRA-KEY>/pending-coverage-for-testcase-design-<JIRA-KEY>.html`): requirements and acceptance criteria that are fully covered, partially covered, or missing/unclear; acceptance criteria still pending test case design; the reason each item is pending; and an overall coverage summary.
 
-Report accuracy depends on the host model and the ticket content; nothing in the repository validates the generated HTML automatically.
+Styling is embedded in each file; no external assets are used. Report accuracy depends on the host model and the ticket content; nothing in the repository validates the generated HTML automatically.
 
-## 8. Documentation References
-
-- [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md) — system design, component responsibilities, execution lifecycle, integrations and limitations.
-- [IMPLEMENTATION_GUIDE.md](IMPLEMENTATION_GUIDE.md) — setup, implementation workflows, validation, troubleshooting and onboarding checklist.
-
-## 9. Troubleshooting
+## 8. Troubleshooting
 
 | Symptom | Likely cause | Quick check |
 |---|---|---|
-| Agent not offered by the host | `.github/` is nested under `ai-agents/`, not at the workspace root | Open `ai-agents/` as the workspace root or deploy the folder to the target repository root |
+| Agent not offered by the host | Workspace is opened at a parent folder, so `.github/` is not at the workspace root | Open the repository root (`STLC-Agentic-loop`) as the workspace and verify `.github/agents/` exists |
 | MCP tools unavailable | Server not registered or not authorized | Check `.mcp.json`, re-authorize, verify the server name is exactly `Atlassian-Rovo-MCP` |
-| Agent cannot write the report | `edit` tool missing from frontmatter or output path unwritable | Frontmatter `tools` must include `read`, `edit` and `'Atlassian-Rovo-MCP/*'` |
+| Agent cannot write the report | `edit` tool missing from frontmatter or output path unwritable | `user-story-reader` needs `read`, `edit` and `'Atlassian-Rovo-MCP/*'`; `test-case-generator` needs `read` and `edit` |
 | Jira issue cannot be read | Wrong ticket key or missing Jira permission | Open the issue in the Jira UI first |
-| Old reports under `ai-agents/user-story-analysis/` | Output location was moved to the root `output/` directory | Current contract is `output/user-story-analysis/` |
-
-Detailed diagnostics are in [IMPLEMENTATION_GUIDE.md](IMPLEMENTATION_GUIDE.md#debugging-and-troubleshooting).
+| Only some acceptance criteria have test cases | 100% coverage rule — non-✅ items are excluded from test case generation | Check `output/pending-coverage/<JIRA-KEY>/pending-coverage-for-testcase-design-<JIRA-KEY>.html` for the reason each item is pending |
+| Old report path used | Prompt or docs reference the former `output/<area>/<file>.html` layout | Current contract is `output/<area>/<JIRA-KEY>/<name>-<JIRA-KEY>.html`; the JIRA-key folder is created automatically |
