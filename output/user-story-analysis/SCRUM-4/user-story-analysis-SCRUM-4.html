@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requirement Analysis — SCRUM-4</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 900px; padding: 0 1rem; color: #172b4d; }
+    h1, h2 { line-height: 1.25; }
+    .status { border-left: 4px solid #ffab00; padding: .75rem 1rem; background: #fff7d6; }
+    li { margin: .5rem 0; }
+    .coverage { border-collapse: collapse; width: 100%; }
+    .coverage th, .coverage td { border: 1px solid #dfe1e6; padding: .65rem; text-align: left; vertical-align: top; }
+    .coverage th { background: #f4f5f7; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Requirement Analysis — SCRUM-4: Verify Login Functionality with Valid and Invalid Credentials</h1>
+    <p class="status"><strong>Report status:</strong> DRAFT — pending human review</p>
+    <p><strong>Readiness verdict:</strong> NOT READY (3 blockers)</p>
+    <p><strong>Coverage summary:</strong> 0 of 3 acceptance criteria fully covered (✅)</p>
+
+    <h2>Coverage by acceptance criterion</h2>
+    <table class="coverage">
+      <thead><tr><th>Criterion</th><th>Coverage</th><th>Assessment</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>AC1 — Successful login with valid credentials</td>
+          <td>⚠️ Partially covered</td>
+          <td>The success outcome, target URL, displayed Home Page, and absence of a login error are stated. The reviewer clarified that credential details will be supplied by the user at test execution, not stored in Jira. Applicable user role/permissions are not identified, so the scenario is not fully scoped.</td>
+        </tr>
+        <tr>
+          <td>AC2 — Error with invalid credentials</td>
+          <td>⚠️ Partially covered</td>
+          <td>Three invalid credential combinations, the exact error message, and the unauthenticated outcome are stated. The reviewer clarified that credential details will be supplied by the user at test execution, not stored in Jira. Applicable user role/permissions are not identified.</td>
+        </tr>
+        <tr>
+          <td>AC3 — Empty/whitespace credential validation</td>
+          <td>⚠️ Partially covered</td>
+          <td>The steps specify both fields empty and give the expected submission-prevention and error outcomes. The title also says “Whitespace,” but no whitespace-only input or expected result is specified; behavior for only one field being empty is also undefined. User role/permissions are not identified.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Gaps</h2>
+    <ul>
+      <li><strong>Medium — AC1/AC2/AC3:</strong> The story does not state which user role(s) are in scope or what access/permission expectations apply. Trace: each scenario refers generically to “the user.”</li>
+      <li><strong>Medium — AC3:</strong> The steps cover both fields empty, but do not define whether whitespace-only values or a single empty field are in scope. Trace: AC3 title says “Empty/Whitespace”; steps say “username and password fields are left empty.”</li>
+    </ul>
+
+    <h2>Ambiguities</h2>
+    <ul>
+      <li><strong>Medium — AC3:</strong> “Empty/Whitespace” can mean whitespace-only values are covered, or only truly empty fields are covered. The steps support only the latter and provide no whitespace expected result.</li>
+      <li><strong>Low — AC1:</strong> The setup says the user opens the Home Page and then the Login screen is displayed, while the successful outcome names that same Home Page URL. It is unclear whether the login screen is a state of that page or an intermediate state. Trace: AC1 Given and Then clauses.</li>
+    </ul>
+
+    <h2>Risks</h2>
+    <ul>
+      <li><strong>Medium:</strong> AC1/AC2 execution depends on the user furnishing the valid and invalid credential details to the executor at run time, as clarified by the reviewer; those details are not in the Jira story.</li>
+      <li><strong>Medium:</strong> Whitespace-only or partially empty inputs could behave inconsistently with the title’s stated scope and still appear to satisfy AC3.</li>
+      <li><strong>Medium:</strong> An unspecified role/access scope could allow a login outcome to pass for one kind of user while intended access expectations remain unverified (AC1–AC3).</li>
+    </ul>
+
+    <h2>Questions for the author</h2>
+    <ol>
+      <li>Which user role or roles are in scope for these login scenarios?</li>
+      <li>For AC3, should whitespace-only username and/or password values be tested, and what exact outcome should each produce?</li>
+      <li>For AC3, what exact outcome should occur when only the username or only the password is empty?</li>
+      <li>In AC1, is the Login screen displayed on the stated Home Page, or is the user expected to enter it from a separate state/page?</li>
+    </ol>
+
+    <h2>Overrides</h2>
+    <p>Pending — an override was requested, but no criterion is marked fully covered yet. Reviewer supplied fact/waiver: credentials must not be included in the Jira ticket; the user will provide credential details at test execution. Date recorded: 2026-12-25. Reviewer name was not provided. The remaining criterion-specific gaps and ambiguities are unresolved.</p>
+
+    <h2>Zero-coverage decision gate</h2>
+    <p>No acceptance criterion is fully covered. Do not generate test cases until the reviewer chooses one of these options:</p>
+    <ol>
+      <li><strong>Ask the reporter</strong> — return the numbered clarifying questions for manual sending. The report status becomes BLOCKED — awaiting author clarification.</li>
+      <li><strong>Human override</strong> — the reviewer supplies missing facts or explicitly waives missing details for each approved criterion; record the reviewer, date, justification, and exact facts before confirming.</li>
+      <li><strong>Terminate</strong> — set the report status to TERMINATED — not ready for test design; generate no downstream test artifacts.</li>
+    </ol>
+  </main>
+</body>
+</html>
