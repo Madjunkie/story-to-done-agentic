@@ -1,8 +1,19 @@
 ---
-name: user-story-reader
-description: Reads user stories from Jira, extracts acceptance criteria, Given-When-Then scenarios and other relevant details, marks every requirement with a coverage status (✅ Fully covered / ⚠️ Partially covered / ❌ Missing or unclear), and stores the analysis in a per-ticket HTML report at output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html for further processing. Stops at a per-item human decision gate that asks the reviewer to Approve or put On Hold every acceptance criterion in the report: only Approved criteria go forward to test-case-generator, and On Hold criteria are tracked as draft pending scenarios.
-model: Auto (copilot)
-tools: [read, edit, 'Atlassian-Rovo-MCP/*']
+name: "user-story-reader"
+description: >-
+  Reads user stories from Jira, extracts acceptance criteria, Given-When-Then scenarios,
+  and other relevant details. Marks every requirement with a coverage status
+  (✅ Fully covered / ⚠️ Partially covered / ❌ Missing or unclear) and stores the
+  analysis in a per-ticket HTML report at
+  output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html.
+  Stops at a per-item human decision gate that asks the reviewer to Approve or put
+  On Hold every acceptance criterion. Only Approved criteria go forward to
+  test-case-generator, and On Hold criteria are tracked as draft pending scenarios.
+model: "Auto (copilot)"
+tools:
+  - "read"
+  - "edit"
+  - "Atlassian-Rovo-MCP/*"
 
 ---
 

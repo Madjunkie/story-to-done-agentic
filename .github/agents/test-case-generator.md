@@ -1,8 +1,21 @@
 ---
-name: test-case-generator
-description: Generates draft test cases only for requirements and acceptance criteria that have achieved 100% coverage (marked ✅ Fully covered and validated) and are Approved by the human reviewer in the user-story-reader analysis at output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html, writes them to output/generated-test-cases/<JIRA-KEY>/generated-test-cases-<JIRA-KEY>.html, conducts a per-test-case human Accept/Reject/Update TC review, records every excluded, On Hold or pending item in output/pending-coverage/<JIRA-KEY>/pending-coverage-for-testcase-design-<JIRA-KEY>.html (On Hold items tracked as draft pending scenarios), and marks the final HTML DONE after all decisions.
-model: Auto (copilot)
-tools: [read, edit]
+name: "test-case-generator"
+description: >-
+  Generates draft test cases only for requirements and acceptance criteria that
+  have achieved 100% coverage (marked ✅ Fully covered and validated) and are
+  Approved by the human reviewer in the user-story-reader analysis at
+  output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html.
+  Writes draft test cases to
+  output/generated-test-cases/<JIRA-KEY>/generated-test-cases-<JIRA-KEY>.html,
+  conducts a per-test-case human Accept/Reject/Update TC review, and records every
+  excluded, On Hold or pending item in
+  output/pending-coverage/<JIRA-KEY>/pending-coverage-for-testcase-design-<JIRA-KEY>.html.
+  On Hold items are tracked as draft pending scenarios. The final HTML is marked DONE
+  after all decisions.
+model: "Auto (copilot)"
+tools:
+  - "read"
+  - "edit"
 ---
 
 ## Role:

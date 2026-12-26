@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Cases - SCRUM-4</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #172b4d; }
+    h1, h2, h3 { margin-bottom: 8px; }
+    .status { padding: 10px; border: 1px solid #b3b9c4; background: #f4f5f7; }
+    .case { border: 1px solid #dfe1e6; padding: 14px; margin: 12px 0; }
+    ol { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Test Cases — SCRUM-4: Verify Login Functionality with Valid and Invalid Credentials</h1>
+    <p><strong>Source analysis:</strong> <code>output/user-story-analysis/SCRUM-4/user-story-analysis-SCRUM-4.html</code></p>
+    <p><strong>Jira:</strong> <a href="https://madhukaranreddyturpu-qa.atlassian.net/browse/SCRUM-4">SCRUM-4</a></p>
+    <p><strong>Pending coverage report:</strong> <code>output/pending-coverage/SCRUM-4/pending-coverage-for-testcase-design-SCRUM-4.html</code></p>
+    <p class="status"><strong>Status:</strong> DONE - Human Review Completed</p>
+    <p><strong>Coverage gate:</strong> 100% coverage and reviewer Approved required — only ✅ Fully covered items with Reviewer decision: Approved are eligible</p>
+    <p><strong>Eligible:</strong> AC1 ✅ Fully covered · Reviewer decision: Approved — TC-01 | AC3 ✅ Fully covered · Reviewer decision: Approved — TC-02, TC-03</p>
+    <p><strong>Excluded (pending test case design or On Hold draft):</strong> AC2 ⚠️ Partially covered · Reviewer decision: On Hold — see pending coverage report</p>
+
+    <section class="case" id="TC-01">
+      <h2>TC-01 — Successful general admin login with valid credentials</h2>
+      <p><strong>Type:</strong> Functional</p>
+      <p><strong>Priority:</strong> Critical — successful authentication is the primary login outcome for the general admin role.</p>
+      <p><strong>Evidence:</strong> AC1 · Human override: reviewer name not supplied; date 2026-12-26; valid credentials stored in test.spec; role/general admin account; no unresolved gap explicitly waives credential values.</p>
+      <p><strong>Preconditions:</strong> The Login screen is displayed on https://www.scriptedqa.com/home. Approved general admin credentials are available in test.spec.</p>
+      <p><strong>Steps (repro):</strong></p>
+      <ol>
+        <li>Enter the approved general admin username and password from test.spec.</li>
+        <li>Click the Login button.</li>
+      </ol>
+      <p><strong>Expected result:</strong> The user is successfully authenticated, the application navigates to the exact URL https://www.scriptedqa.com/home, the Home Page is displayed successfully, and no login error message is displayed.</p>
+      <p><strong>Status:</strong> Reviewed</p>
+    </section>
+
+    <section class="case" id="TC-02">
+      <h2>TC-02 — Reject empty credential fields with the login error</h2>
+      <p><strong>Type:</strong> Negative</p>
+      <p><strong>Priority:</strong> High — an empty submission must not pass login validation.</p>
+      <p><strong>Evidence:</strong> AC3 · Human override: reviewer name not supplied; date 2026-12-26; empty fields and whitespace-only fields show the same exact error; generic profile.</p>
+      <p><strong>Preconditions:</strong> The Login screen is displayed for a generic profile.</p>
+      <p><strong>Steps (repro):</strong></p>
+      <ol>
+        <li>Leave the username and password fields empty.</li>
+        <li>Click the Login button.</li>
+      </ol>
+      <p><strong>Expected result:</strong> Login submission is prevented and the exact error message `Oops! The credentials are incorrect.` is displayed.</p>
+      <p><strong>Status:</strong> Reviewed</p>
+    </section>
+
+    <section class="case" id="TC-03">
+      <h2>TC-03 — Reject whitespace-only credential fields with the login error</h2>
+      <p><strong>Type:</strong> Boundary</p>
+      <p><strong>Priority:</strong> High — whitespace-only input is an explicit accepted boundary behavior.</p>
+      <p><strong>Evidence:</strong> AC3 · Human override: reviewer name not supplied; date 2026-12-26; empty fields and whitespace-only fields show the same exact error; generic profile.</p>
+      <p><strong>Preconditions:</strong> The Login screen is displayed for a generic profile.</p>
+      <p><strong>Steps (repro):</strong></p>
+      <ol>
+        <li>Enter whitespace-only content in the username field.</li>
+        <li>Enter whitespace-only content in the password field.</li>
+        <li>Click the Login button.</li>
+      </ol>
+      <p><strong>Expected result:</strong> Login submission is prevented and the exact error message `Oops! The credentials are incorrect.` is displayed.</p>
+      <p><strong>Status:</strong> Reviewed</p>
+    </section>
+  </main>
+</body>
+</html>

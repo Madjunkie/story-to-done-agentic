@@ -4,6 +4,11 @@
       "type": "http",
       "url": "https://mcp.atlassian.com/v2/mcp",
       "tools": ["*"]
+    },
+    "Playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--headless"]
     }
   }
 }

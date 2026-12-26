@@ -3,83 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Requirement Analysis — SCRUM-4</title>
+  <title>Requirement Analysis - SCRUM-4</title>
   <style>
-    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 900px; padding: 0 1rem; color: #172b4d; }
-    h1, h2 { line-height: 1.25; }
-    .status { border-left: 4px solid #ffab00; padding: .75rem 1rem; background: #fff7d6; }
-    li { margin: .5rem 0; }
-    .coverage { border-collapse: collapse; width: 100%; }
-    .coverage th, .coverage td { border: 1px solid #dfe1e6; padding: .65rem; text-align: left; vertical-align: top; }
-    .coverage th { background: #f4f5f7; }
+    body { font-family: Arial, sans-serif; margin: 24px; color: #172b4d; }
+    h1, h2 { margin-bottom: 8px; }
+    .status { padding: 10px; border: 1px solid #b3b9c4; background: #f4f5f7; }
+    .criterion { border: 1px solid #dfe1e6; padding: 12px; margin: 10px 0; }
+    .partial { color: #9a6700; }
+    .missing { color: #ae2a19; }
+    .covered { color: #216e4e; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #dfe1e6; padding: 8px; text-align: left; vertical-align: top; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Requirement Analysis — SCRUM-4: Verify Login Functionality with Valid and Invalid Credentials</h1>
-    <p class="status"><strong>Report status:</strong> DRAFT — pending human review</p>
-    <p><strong>Readiness verdict:</strong> NOT READY (3 blockers)</p>
-    <p><strong>Coverage summary:</strong> 0 of 3 acceptance criteria fully covered (✅)</p>
+  <h1>Requirement Analysis — SCRUM-4: Verify Login Functionality with Valid and Invalid Credentials</h1>
+  <p class="status"><strong>Status:</strong> CONFIRMED — Ready for test case generation</p>
+  <p><strong>Readiness verdict:</strong> READY WITH 1 HELD CRITERION (1 blocker)</p>
+  <p><strong>Coverage summary:</strong> 2 of 3 acceptance criteria fully covered (✅), including 2 human-approved overrides</p>
+  <p><strong>Jira:</strong> <a href="https://madhukaranreddyturpu-qa.atlassian.net/browse/SCRUM-4">SCRUM-4</a></p>
+  <p><strong>Issue status:</strong> In Progress · <strong>Priority:</strong> Medium · <strong>Sprint:</strong> SCRUM Sprint 1 · <strong>Reporter:</strong> Madhu karan reddy Turpu · <strong>Assignee:</strong> Unassigned</p>
 
-    <h2>Coverage by acceptance criterion</h2>
-    <table class="coverage">
-      <thead><tr><th>Criterion</th><th>Coverage</th><th>Assessment</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>AC1 — Successful login with valid credentials</td>
-          <td>⚠️ Partially covered</td>
-          <td>The success outcome, target URL, displayed Home Page, and absence of a login error are stated. The reviewer clarified that credential details will be supplied by the user at test execution, not stored in Jira. Applicable user role/permissions are not identified, so the scenario is not fully scoped.</td>
-        </tr>
-        <tr>
-          <td>AC2 — Error with invalid credentials</td>
-          <td>⚠️ Partially covered</td>
-          <td>Three invalid credential combinations, the exact error message, and the unauthenticated outcome are stated. The reviewer clarified that credential details will be supplied by the user at test execution, not stored in Jira. Applicable user role/permissions are not identified.</td>
-        </tr>
-        <tr>
-          <td>AC3 — Empty/whitespace credential validation</td>
-          <td>⚠️ Partially covered</td>
-          <td>The steps specify both fields empty and give the expected submission-prevention and error outcomes. The title also says “Whitespace,” but no whitespace-only input or expected result is specified; behavior for only one field being empty is also undefined. User role/permissions are not identified.</td>
-        </tr>
-      </tbody>
-    </table>
+  <h2>Coverage by acceptance criterion</h2>
 
-    <h2>Gaps</h2>
-    <ul>
-      <li><strong>Medium — AC1/AC2/AC3:</strong> The story does not state which user role(s) are in scope or what access/permission expectations apply. Trace: each scenario refers generically to “the user.”</li>
-      <li><strong>Medium — AC3:</strong> The steps cover both fields empty, but do not define whether whitespace-only values or a single empty field are in scope. Trace: AC3 title says “Empty/Whitespace”; steps say “username and password fields are left empty.”</li>
-    </ul>
+  <div class="criterion">
+    <p><strong>AC1 — Successful login with valid credentials:</strong> <span class="covered">✅ Fully covered — HUMAN-APPROVED OVERRIDE — the happy-path result and exact Home Page URL are testable; credentials will be stored in test.spec, and successful authentication is defined for a general admin account.</span></p>
+    <p><strong>Reviewer decision:</strong> Approved</p>
+  </div>
 
-    <h2>Ambiguities</h2>
-    <ul>
-      <li><strong>Medium — AC3:</strong> “Empty/Whitespace” can mean whitespace-only values are covered, or only truly empty fields are covered. The steps support only the latter and provide no whitespace expected result.</li>
-      <li><strong>Low — AC1:</strong> The setup says the user opens the Home Page and then the Login screen is displayed, while the successful outcome names that same Home Page URL. It is unclear whether the login screen is a state of that page or an intermediate state. Trace: AC1 Given and Then clauses.</li>
-    </ul>
+  <div class="criterion">
+    <p><strong>AC2 — Login error with invalid credentials:</strong> <span class="partial">⚠️ Partially covered — the three invalid credential combinations and exact error text are testable, but roles/permissions, remaining behavior in the Login screen, and any limits or boundary cases are not defined.</span></p>
+    <p><strong>Reviewer decision:</strong> On Hold</p>
+  </div>
 
-    <h2>Risks</h2>
-    <ul>
-      <li><strong>Medium:</strong> AC1/AC2 execution depends on the user furnishing the valid and invalid credential details to the executor at run time, as clarified by the reviewer; those details are not in the Jira story.</li>
-      <li><strong>Medium:</strong> Whitespace-only or partially empty inputs could behave inconsistently with the title’s stated scope and still appear to satisfy AC3.</li>
-      <li><strong>Medium:</strong> An unspecified role/access scope could allow a login outcome to pass for one kind of user while intended access expectations remain unverified (AC1–AC3).</li>
-    </ul>
+  <div class="criterion">
+    <p><strong>AC3 — Empty/whitespace credential validation:</strong> <span class="covered">✅ Fully covered — HUMAN-APPROVED OVERRIDE — empty fields and whitespace-only fields both show the exact error message `Oops! The credentials are incorrect.`; this applies to a generic profile.</span></p>
+    <p><strong>Reviewer decision:</strong> Approved</p>
+  </div>
 
-    <h2>Questions for the author</h2>
-    <ol>
-      <li>Which user role or roles are in scope for these login scenarios?</li>
-      <li>For AC3, should whitespace-only username and/or password values be tested, and what exact outcome should each produce?</li>
-      <li>For AC3, what exact outcome should occur when only the username or only the password is empty?</li>
-      <li>In AC1, is the Login screen displayed on the stated Home Page, or is the user expected to enter it from a separate state/page?</li>
-    </ol>
+  <h2>Gaps</h2>
+  <ul>
+    <li>❌ No valid username/password values or credential source is supplied.</li>
+    <li>❌ No roles or permissions are defined for successful or rejected login.</li>
+    <li>❌ AC3 does not explicitly state whether whitespace-only usernames, passwords, or both are tested, and it does not define whether whitespace is trimmed or rejected as entered.</li>
+  </ul>
 
-    <h2>Overrides</h2>
-    <p>Pending — an override was requested, but no criterion is marked fully covered yet. Reviewer supplied fact/waiver: credentials must not be included in the Jira ticket; the user will provide credential details at test execution. Date recorded: 2026-12-25. Reviewer name was not provided. The remaining criterion-specific gaps and ambiguities are unresolved.</p>
+  <h2>Ambiguities</h2>
+  <ul>
+    <li>⚠️ AC3 title says “Empty/Whitespace Credentials,” but the AC body mentions only fields “left empty”; whitespace-only input has two possible readings: it may be accepted as input and rejected, or it may be treated as empty.</li>
+  </ul>
 
-    <h2>Zero-coverage decision gate</h2>
-    <p>No acceptance criterion is fully covered. Do not generate test cases until the reviewer chooses one of these options:</p>
-    <ol>
-      <li><strong>Ask the reporter</strong> — return the numbered clarifying questions for manual sending. The report status becomes BLOCKED — awaiting author clarification.</li>
-      <li><strong>Human override</strong> — the reviewer supplies missing facts or explicitly waives missing details for each approved criterion; record the reviewer, date, justification, and exact facts before confirming.</li>
-      <li><strong>Terminate</strong> — set the report status to TERMINATED — not ready for test design; generate no downstream test artifacts.</li>
-    </ol>
-  </main>
+  <h2>Risks</h2>
+  <table>
+    <thead><tr><th>Impact</th><th>Risk</th></tr></thead>
+    <tbody>
+      <tr><td>High</td><td>Unknown valid credentials may prevent repeatable login testing or allow tests to rely on unapproved account data.</td></tr>
+      <tr><td>High</td><td>Whitespace-only credentials could be handled inconsistently if the intended boundary behavior is not clarified.</td></tr>
+      <tr><td>Medium</td><td>Undefined role/permission behavior may leave authorized and unauthorized login outcomes unverified.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Questions for the author</h2>
+  <ol>
+    <li>Which username and password should be used as the valid test credentials, and may test data use an environment-specific account?</li>
+    <li>What role or permission set must the valid account have for successful authentication?</li>
+    <li>For AC3, should whitespace-only username, password, or both be rejected, and should surrounding whitespace be trimmed before validation or rejected as entered?</li>
+  </ol>
+
+  <h2>Pending scenarios (on hold — DRAFT)</h2>
+  <ul>
+    <li>AC1 — Successful login with valid credentials — Approved; no longer pending.</li>
+    <li>AC2 — Login error with invalid credentials — On hold: Reviewer decision is On Hold · Blocked by: undefined roles/permissions and any remaining boundary behavior.</li>
+    <li>AC3 — Empty/whitespace credential validation — Approved; no longer pending.</li>
+  </ul>
+
+  <h2>Overrides</h2>
+  <p>AC1 — Reviewer: Human reviewer (name not supplied) · Date: 2026-12-26 · Justification: The reviewer approved AC1 and supplied the missing role and credential-storage decisions. · Supplied facts: Valid credentials do not need to be disclosed in Jira or this report and will be added to test.spec; successful authentication requires a general admin account.</p>
+  <p>AC3 — Reviewer: Human reviewer (name not supplied) · Date: 2026-12-26 · Justification: The reviewer approved AC3 and supplied whitespace behavior and the applicable profile. · Supplied facts: Empty fields and whitespace-only fields both show `Oops! The credentials are incorrect.`; the validation applies to a generic profile.</p>
 </body>
 </html>

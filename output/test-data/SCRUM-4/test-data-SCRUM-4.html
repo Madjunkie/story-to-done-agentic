@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Data - SCRUM-4</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #172b4d; }
+    h1, h2, h3 { margin-bottom: 8px; }
+    .status { padding: 10px; border: 1px solid #b3b9c4; background: #f4f5f7; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+    th, td { border: 1px solid #dfe1e6; padding: 8px; text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Test Data — SCRUM-4: Verify Login Functionality with Valid and Invalid Credentials</h1>
+    <p class="status"><strong>Status:</strong> CONFIRMED - Ready for code-writer</p>
+    <p><strong>Source test cases:</strong> <code>output/generated-test-cases/SCRUM-4/generated-test-cases-SCRUM-4.html</code></p>
+    <p><strong>Requirement analysis:</strong> <code>output/user-story-analysis/SCRUM-4/user-story-analysis-SCRUM-4.html</code></p>
+    <p><strong>Jira:</strong> <a href="https://madhukaranreddyturpu-qa.atlassian.net/browse/SCRUM-4">SCRUM-4</a></p>
+    <p><strong>Scope:</strong> TC-01, TC-02, TC-03 (human-reviewed only)</p>
+    <p><strong>Assumed constraints / open questions:</strong> Valid general-admin credential values are intentionally not supplied and must remain in test.spec; no username/password format or length rules are stated; it is unknown whether whitespace input is trimmed or rejected as entered, although both forms must show the exact source error per the human override.</p>
+
+    <h2>TD-01 — TC-01 · General admin username</h2>
+    <p><strong>Field / entity:</strong> Username</p>
+    <p><strong>Class:</strong> Valid | Invalid | Boundary | Synthetic</p>
+    <p><strong>Rule / constraint:</strong> Not stated — test account must be a general admin account; value to be supplied in test.spec.</p>
+    <p><strong>Environment:</strong> Non-prod only</p>
+    <table>
+      <thead><tr><th>Data ID</th><th>Value / record</th><th>Expected outcome</th><th>Environment</th></tr></thead>
+      <tbody>
+        <tr><td>TD-01a</td><td>VALID_GENERAL_ADMIN_USERNAME from test.spec</td><td>Expected to authenticate successfully, but actual acceptance depends on the approved test account — confirm</td><td>Non-prod only</td></tr>
+        <tr><td>TD-01b</td><td>""</td><td>Submission should be prevented and `Oops! The credentials are incorrect.` should be displayed per AC3</td><td>Non-prod only</td></tr>
+        <tr><td>TD-01c</td><td>"   "</td><td>Submission should be prevented and `Oops! The credentials are incorrect.` should be displayed per the AC3 human override</td><td>Non-prod only</td></tr>
+        <tr><td>TD-01d</td><td>synthetic_admin_<two-digit sequence>@example.test</td><td>Proposed synthetic value; acceptance is not known until this value is created as an approved test account — confirm</td><td>Non-prod only</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Notes:</strong> Invalid classification is not applied because no username constraint is stated. TD-01d is synthetic and must not be assumed valid for login.</p>
+
+    <h2>TD-02 — TC-01 · General admin password</h2>
+    <p><strong>Field / entity:</strong> Password</p>
+    <p><strong>Class:</strong> Valid | Invalid | Boundary | Synthetic</p>
+    <p><strong>Rule / constraint:</strong> Not stated — test value must correspond to an approved general admin account and remain in test.spec.</p>
+    <p><strong>Environment:</strong> Non-prod only</p>
+    <table>
+      <thead><tr><th>Data ID</th><th>Value / record</th><th>Expected outcome</th><th>Environment</th></tr></thead>
+      <tbody>
+        <tr><td>TD-02a</td><td>VALID_GENERAL_ADMIN_PASSWORD from test.spec</td><td>Expected to authenticate successfully, but actual acceptance depends on the approved test account — confirm</td><td>Non-prod only</td></tr>
+        <tr><td>TD-02b</td><td>""</td><td>Submission should be prevented and `Oops! The credentials are incorrect.` should be displayed per AC3</td><td>Non-prod only</td></tr>
+        <tr><td>TD-02c</td><td>"   "</td><td>Submission should be prevented and `Oops! The credentials are incorrect.` should be displayed per the AC3 human override</td><td>Non-prod only</td></tr>
+        <tr><td>TD-02d</td><td>Synthetic!Admin123_<two-digit sequence></td><td>Proposed synthetic value; acceptance is not known until paired with an approved synthetic test account — confirm</td><td>Non-prod only</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Notes:</strong> No password format or length rule is stated. TD-02d must not be copied into a live environment or assumed accepted.</p>
+
+    <h2>TD-03 — TC-02 · Empty credential pair</h2>
+    <p><strong>Field / entity:</strong> Username and password scenario</p>
+    <p><strong>Class:</strong> Boundary</p>
+    <p><strong>Rule / constraint:</strong> Both fields left empty; exact error from TC-02.</p>
+    <p><strong>Environment:</strong> Non-prod only</p>
+    <table>
+      <thead><tr><th>Data ID</th><th>Value / record</th><th>Expected outcome</th><th>Environment</th></tr></thead>
+      <tbody>
+        <tr><td>TD-03a</td><td>username="", password=""</td><td>Login submission prevented; exact error `Oops! The credentials are incorrect.`; not specified whether fields remain unchanged or are cleared — confirm</td><td>Non-prod only</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Notes:</strong> This is boundary data derived directly from AC3 and TC-02.</p>
+
+    <h2>TD-04 — TC-03 · Whitespace-only credential pair</h2>
+    <p><strong>Field / entity:</strong> Username and password scenario</p>
+    <p><strong>Class:</strong> Boundary</p>
+    <p><strong>Rule / constraint:</strong> Both fields contain whitespace; exact error from the AC3 human override.</p>
+    <p><strong>Environment:</strong> Non-prod only</p>
+    <table>
+      <thead><tr><th>Data ID</th><th>Value / record</th><th>Expected outcome</th><th>Environment</th></tr></thead>
+      <tbody>
+        <tr><td>TD-04a</td><td>username="   ", password="   "</td><td>Login submission prevented; exact error `Oops! The credentials are incorrect.`</td><td>Non-prod only</td></tr>
+        <tr><td>TD-04b</td><td>username="\t", password="\t"</td><td>Proposed tab-character boundary; exact error is expected per the whitespace override, but the test case does not distinguish tabs from spaces — confirm</td><td>Non-prod only</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Notes:</strong> Tabs are proposed only because no Unicode/whitespace constraint is stated. Confirm before treating tabs as required.</p>
+
+    <h2>TD-05 — TC-01 · Login context</h2>
+    <p><strong>Field / entity:</strong> Login scenario</p>
+    <p><strong>Class:</strong> Synthetic</p>
+    <p><strong>Rule / constraint:</strong> Start URL and post-login URL are stated by AC1.</p>
+    <p><strong>Environment:</strong> Non-prod only</p>
+    <table>
+      <thead><tr><th>Data ID</th><th>Value / record</th><th>Expected outcome</th><th>Environment</th></tr></thead>
+      <tbody>
+        <tr><td>TD-05a</td><td>login_url="https://www.scriptedqa.com/home"; role="general admin"; credentials_reference="test.spec"</td><td>Successful authentication for an approved general admin account; navigate to exact URL `https://www.scriptedqa.com/home`; no login error displayed</td><td>Non-prod only</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Notes:</strong> No synthetic credentials are suitable until an approved non-prod account is named. The URL is from the source story and may be environment-specific.</p>
+  </main>
+</body>
+</html>

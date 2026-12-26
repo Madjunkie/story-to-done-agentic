@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pending Coverage - SCRUM-4</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #172b4d; }
+    h1, h2 { margin-bottom: 8px; }
+    ul { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pending Coverage for Test Case Design — SCRUM-4: Verify Login Functionality with Valid and Invalid Credentials</h1>
+    <p><strong>Source analysis:</strong> <code>output/user-story-analysis/SCRUM-4/user-story-analysis-SCRUM-4.html</code></p>
+    <p><strong>Test case report:</strong> <code>output/generated-test-cases/SCRUM-4/generated-test-cases-SCRUM-4.html</code></p>
+    <p><strong>Coverage summary:</strong> 2 of 3 acceptance criteria fully covered (✅) — 66.67%</p>
+
+    <h2>Fully covered (✅) — eligible for test case generation</h2>
+    <ul>
+      <li>AC1 — Successful login with valid credentials: ✅ Fully covered — HUMAN-APPROVED OVERRIDE · Reviewer decision: Approved — general admin credentials stored in test.spec and the general admin role confirmed · Test case(s): TC-01</li>
+      <li>AC3 — Empty/whitespace credential validation: ✅ Fully covered — HUMAN-APPROVED OVERRIDE · Reviewer decision: Approved — empty and whitespace-only fields share the exact error for a generic profile · Test case(s): TC-02, TC-03</li>
+    </ul>
+
+    <h2>Partially covered (⚠️) — excluded</h2>
+    <ul>
+      <li>AC2 — Login error with invalid credentials: ⚠️ Partially covered · Reviewer decision: On Hold · Why pending: invalid-credential behavior is not complete because role/permission context and remaining boundary behavior are not defined · Open item: undefined roles/permissions and boundary behavior · Test cases: none</li>
+    </ul>
+
+    <h2>Missing or unclear (❌) — excluded</h2>
+    <p>None.</p>
+
+    <h2>Pending scenarios (on hold — DRAFT) — excluded until the reviewer approves</h2>
+    <ul>
+      <li>AC2 — Login error with invalid credentials: Reviewer decision: On Hold — Why pending: invalid-credential role/permission context and boundary behavior remain undefined · Blocked by: AC2 ambiguity and open questions · Test cases: none · Status: DRAFT pending scenario</li>
+    </ul>
+
+    <h2>Pending test case design</h2>
+    <ul>
+      <li>AC2 — Login error with invalid credentials — pending because it is ⚠️ Partially covered and On Hold; blocked by undefined roles/permissions and remaining boundary behavior.</li>
+    </ul>
+
+    <h2>Overall coverage status</h2>
+    <ul>
+      <li>Fully covered: 2 / 3 (66.67%)</li>
+      <li>Partially covered: 1</li>
+      <li>Missing or unclear: 0</li>
+      <li>Reviewer Approved: 2</li>
+      <li>On Hold (draft pending scenarios): 1</li>
+      <li>Pending test case design: 1</li>
+      <li>Result: 1 item On Hold or pending — no test cases generated for it until approved</li>
+    </ul>
+  </main>
+</body>
+</html>

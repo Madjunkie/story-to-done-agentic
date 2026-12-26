@@ -1,5 +1,5 @@
 ---
-name: test-data-generator
+name: "test-data-generator"
 description: >-
   Sub-agent for the code-writer agent that produces the data sets a scenario or test
   case needs to run. Use when a tester says "generate test data", "give me boundary
@@ -9,8 +9,10 @@ description: >-
   labeled data sets — valid, invalid, boundary, and faker-style synthetic — each tied to
   the field or scenario it exercises, with expected outcomes and environment-safety
   notes, and writes output/test-data/<JIRA-KEY>/test-data-<JIRA-KEY>.html.
-model: Auto (copilot)
-tools: [read, edit]
+model: "Auto (copilot)"
+tools:
+  - "read"
+  - "edit"
 ---
 
 ## Role:
