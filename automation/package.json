@@ -1,0 +1,21 @@
+{
+  "name": "stlc-scrum4-automation",
+  "version": "1.0.0",
+  "description": "",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:scrum4": "playwright test --grep @SCRUM-4",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

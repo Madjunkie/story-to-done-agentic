@@ -19,6 +19,7 @@ When this skill is used by the `playwright-automation-engineer` agent in this ST
 - Test inputs come from `output/test-data/<JIRA-KEY>/test-data-<JIRA-KEY>.html`.
 - Automate only `Status: Reviewed` test cases — never generate, alter, or automate Draft, Pending, Rejected, excluded, or otherwise unreviewed test cases.
 - This skill defines only the technical standard for Playwright and TypeScript implementation; the agent definition controls the STLC workflow and human review gates.
+- Every generated or extended framework must implement the required baseline in Section 3.5: a Base Page, custom fixtures injected into specs, Playwright hooks, specs at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` and `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts`, and JSON test data at `testdata/<JIRA-KEY>.json` keyed by the Jira story key-number array. Do not create `utils/` in the initial framework.
 
 ### Supported automation layers
 
@@ -61,9 +62,9 @@ The following are common defaults, not assumptions that every repository must ad
 | Test runner | `@playwright/test` |
 | Language | TypeScript; respect the repository's `tsconfig.json` |
 | UI architecture | Page Object Model where it adds value |
-| UI fixtures | Custom Playwright fixtures when the project uses or needs them |
+| UI fixtures | Custom Playwright fixtures (required baseline; Page Objects injected into specs) |
 | API testing | Built-in `request` fixture or `APIRequestContext` |
-| Test data | Existing fixed-data helpers, Faker, JSON/CSV/Excel readers |
+| Test data | JSON files at `testdata/<JIRA-KEY>.json` (Jira story key-number as the root array name); existing fixed-data helpers or Faker where appropriate |
 | API validation | Status, headers, body, business rules, JSON Schema where useful |
 | Environment | Existing configuration and `.env` conventions |
 | Reporting | Existing Playwright HTML reporter and configured integrations |
@@ -125,6 +126,19 @@ Existing project conventions take precedence over generic examples in this skill
 - Check dependent files after changing shared components.
 - Do not overwrite user work without first understanding it.
 
+## 3.5 Required framework baseline
+
+When creating a new framework, or extending a framework that has no conflicting established convention, implement this baseline. In this STLC repository it is mandatory for every generated or extended automation framework:
+
+- **Base Page:** create `pages/BasePage.ts` with shared navigation/helper methods. Every Page Object extends `BasePage` and calls `super(page)` in its constructor. Reuse Base Page methods instead of duplicating them.
+- **Custom fixtures:** create `fixtures/pageFixtures.ts` that extends Playwright's `test` via `base.extend`, registers the Page Objects required by the scenario, and exports both `test` and `expect`. Every spec must import `test` and `expect` from the custom fixture module and receive Page Objects through injected fixture parameters; never instantiate Page Objects directly with `new` inside a spec.
+- **Playwright hooks:** use `test.beforeEach` / `test.afterEach` (and `beforeAll` / `afterAll` where worker scope is appropriate) for shared setup and teardown that genuinely applies to the spec, such as navigating to the page precondition or clearing state the test created. Do not add empty or decorative hooks.
+- **Web spec layout:** `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts`, where `tcNN` is the reviewed test-case number in lowercase two-digit form (`TC-01` → `tc01`). Example: `tests/web/SCRUM-4/SCRUM-4_tc01.spec.ts`.
+- **API spec layout:** `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` using the same naming rule.
+- **JSON test data:** store test data in JSON files under `testdata/`, one file per ticket, at `testdata/<JIRA-KEY>.json`. The JSON root is an object whose array is named with the Jira story key-number: `{ "SCRUM-4": [ { ... } ] }`. Each entry identifies its reviewed test case (`tcId`) and carries the data mapped to its `TD-xx` data sets. Never store test data in `.ts` or `.spec.ts` files, and never create a `*.spec.ts` data file.
+- **Utilities:** do not create a `utils/` folder in the initial framework. Add `utils/` for reusable helpers only when a future scenario genuinely needs a helper shared by multiple specs or components.
+- **JSON imports:** load `testdata/<JIRA-KEY>.json` through a TypeScript JSON import (enable `resolveJsonModule` in the project's `tsconfig.json`) unless the project already has a data reader.
+
 # 4. Generic project structure
 
 This is an illustrative layout only. Include only folders the project needs and retain the existing structure where practical.
@@ -140,12 +154,19 @@ project/
 ├── fixtures/
 │   └── pageFixtures.ts
 ├── pages/
+│   ├── BasePage.ts
+│   └── XxxPage.ts
 ├── prompts/
+├── testdata/
+│   └── <JIRA-KEY>.json
 ├── tests/
 │   ├── web/
+│   │   └── <JIRA-KEY>/
+│   │       └── <JIRA-KEY>_tcNN.spec.ts
 │   └── api/
-├── testdata/
-├── utils/
+│       └── <JIRA-KEY>/
+│           └── <JIRA-KEY>_tcNN.spec.ts
+├── utils/          # create only later when reusable helpers are genuinely needed
 ├── playwright.config.ts
 ├── package.json
 └── tsconfig.json
@@ -155,18 +176,19 @@ Typical locations:
 
 | Artifact | Typical location | Naming |
 |---|---|---|
-| Page Object | `pages/` | `XxxPage.ts` |
-| Custom page fixture | `fixtures/` | Follow existing project naming |
-| Web test | `tests/web/` | `kebab-case.spec.ts` |
-| API test | `tests/api/` | `kebab-case.spec.ts` |
+| Base Page | `pages/BasePage.ts` | `BasePage.ts` |
+| Page Object | `pages/` | `XxxPage.ts` (extends `BasePage`) |
+| Custom page fixture | `fixtures/pageFixtures.ts` | Follow existing project naming |
+| Web test | `tests/web/<JIRA-KEY>/` | `<JIRA-KEY>_tcNN.spec.ts` |
+| API test | `tests/api/<JIRA-KEY>/` | `<JIRA-KEY>_tcNN.spec.ts` |
 | API routes | `api/endpoints/routes.ts` | Existing route convention |
 | JSON schema | `api/schemas/` | Project's established naming |
-| Test data | `testdata/` | `.json`, `.csv`, `.xlsx`, etc. |
-| Utility | `utils/` | Match existing convention |
+| Test data | `testdata/` | `<JIRA-KEY>.json` (root array `"<JIRA-KEY>": [...]`) |
+| Utility | `utils/` | Create only when genuinely needed |
 
-When automating reviewed STLC test cases in this repository, keep Web UI and REST API specs split by layer (`tests/web` and `tests/api`) and name each spec from the reviewed test-case ID (for example `SCRUM_TC01.spec.ts`). If the existing framework already uses a different valid convention, follow the actual framework and document the deviation.
+When automating reviewed STLC test cases in this repository, keep Web UI and REST API specs split by layer at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` and `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` (for example `tests/web/SCRUM-4/SCRUM-4_tc01.spec.ts` for `TC-01`). Store test data at `testdata/<JIRA-KEY>.json` with the Jira story key-number as the root array name. If the existing framework already uses a different valid convention, follow the actual framework and document the deviation; the required baseline in Section 3.5 applies whenever creating a framework or when no convention exists.
 
-Do not create every listed folder automatically. Create only what the requested implementation requires.
+Do not create every listed folder automatically. Create only what the requested implementation requires; do not create `utils/` in the initial framework.
 
 # 5. Test prompt mapping
 
@@ -183,13 +205,15 @@ Inspect application and relevant pages
         ↓
 Identify and verify locators
         ↓
-Create/update Page Objects if needed
+Create/update Base Page (pages/BasePage.ts)
         ↓
-Create/update custom fixtures if needed
+Create/update Page Objects (extend Base Page)
         ↓
-Prepare test data/utilities if needed
+Create/update custom fixtures (fixtures/pageFixtures.ts)
         ↓
-Create/update Web test
+Prepare JSON test data (testdata/<JIRA-KEY>.json); utilities only if genuinely needed
+        ↓
+Create/update Web test (inject fixtures, use hooks)
         ↓
 Execute and validate
 ```
@@ -207,7 +231,7 @@ Create/update routes if needed
         ↓
 Create/update schemas if needed
         ↓
-Prepare test data/utilities if needed
+Prepare JSON test data (testdata/<JIRA-KEY>.json); fixtures/utilities only if genuinely needed
         ↓
 Create/update API test
         ↓
@@ -236,14 +260,15 @@ Recommended sequence:
 1. Analyze the test scenario.
 2. Inspect the required application pages.
 3. Identify and verify the relevant UI elements.
-4. Create or update Page Objects.
-5. Create or update custom fixtures if the project uses them.
-6. Prepare or reuse test data.
-7. Reuse or create utilities only when needed.
-8. Create or update the Web test.
-9. Execute the test.
-10. Diagnose and fix actual failures.
-11. Rerun relevant checks.
+4. Create or update the Base Page (`pages/BasePage.ts`).
+5. Create or update Page Objects (extending `BasePage`).
+6. Create or update custom fixtures (`fixtures/pageFixtures.ts`) for the Page Objects used by the scenario.
+7. Prepare or reuse JSON test data at `testdata/<JIRA-KEY>.json`.
+8. Create utilities only when a genuinely reusable helper is needed (the initial framework has no `utils/` folder).
+9. Create or update the Web test using fixture injection and Playwright hooks.
+10. Execute the test.
+11. Diagnose and fix actual failures.
+12. Rerun relevant checks.
 
 Do not create the test file before understanding its dependencies.
 
@@ -292,6 +317,8 @@ Prefer the configured Playwright MCP server (`Playwright/*` browser tools) for l
 
 ## Step 3 — Create or update Page Objects
 
+In the baseline framework, ensure `pages/BasePage.ts` exists first and every Page Object extends `BasePage` (`export class XxxPage extends BasePage`) and calls `super(page)` in its constructor. Reuse the Base Page's shared navigation and helper methods instead of duplicating them in each Page Object.
+
 Before creating a Page Object:
 
 - Search `pages/` and the repository for an existing implementation.
@@ -311,21 +338,24 @@ Keep test orchestration and business-level test assertions in the test rather th
 
 ## Step 4 — Custom fixtures
 
-If the project uses custom fixtures:
+Custom Page Object fixtures are part of the required baseline (Section 3.5). If the project already has a custom fixture module, extend it; otherwise create `fixtures/pageFixtures.ts`.
 
 1. Identify all Page Objects required by the scenario.
 2. Verify their constructors and dependencies.
-3. Add only missing fixture types and registrations.
+3. Add only missing fixture types and registrations to the existing module, or create the custom fixture module with the needed fixtures.
 4. Follow the existing fixture lifecycle and naming.
-5. Ensure tests import fixtures from the project's custom fixture entry point.
+5. Ensure every spec imports `test` and `expect` from the project's custom fixture entry point and injects the Page Object fixtures it uses.
 
-Do not introduce custom fixtures when the existing project intentionally uses standard Playwright fixtures and does not need another abstraction.
+Do not bypass the custom fixture entry point by instantiating Page Objects directly in specs.
 
 ## Step 5 — Test data
 
 Before creating test data:
 
 - Inspect existing data files and helper methods.
+- Store per-ticket data in `testdata/<JIRA-KEY>.json` as a JSON object with the Jira story key-number as the array name (for example `{ "SCRUM-4": [ ... ] }`); each entry identifies its reviewed test case (`tcId`) and the data mapped from its `TD-xx` sets.
+- Never store test data in `.ts` or `.spec.ts` files; if an existing data file uses that form, move its values into the JSON file and remove the file.
+- Load the JSON with a TypeScript JSON import (`resolveJsonModule` in `tsconfig.json`) unless the project already has a data reader.
 - Reuse appropriate fixed data.
 - Use dynamic data only when the scenario needs it.
 - Keep secrets in environment configuration or the project's approved secret store.
@@ -333,6 +363,8 @@ Before creating test data:
 - Do not use random data where a deterministic known value is required.
 
 ## Step 6 — Utilities
+
+For a new framework, do not create a `utils/` folder in the initial implementation. Create utilities later only when a genuinely reusable helper is needed (for example a shared reader or authentication helper used by multiple specs or components).
 
 Before creating a utility:
 
@@ -347,7 +379,10 @@ Do not create duplicate helpers or abstraction layers without a clear benefit.
 
 Web tests should:
 
-- Use the project's established fixture import.
+- Import `test` and `expect` from the custom fixture module and inject Page Object fixtures as parameters; never instantiate Page Objects with `new` inside a spec.
+- Use Playwright hooks (`test.beforeEach` / `test.afterEach`, and `beforeAll` / `afterAll` where appropriate) for shared setup and teardown that genuinely belongs to the spec, such as navigating to the page precondition.
+- Read scenario data from `testdata/<JIRA-KEY>.json`; never embed test data in the spec file.
+- Be placed at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` for reviewed STLC test cases.
 - Use Page Objects where the project follows POM.
 - Be readable and focused on the scenario.
 - Include meaningful assertions.
@@ -358,27 +393,36 @@ Web tests should:
 - Avoid arbitrary `waitForTimeout()` calls.
 - Follow existing test naming and tagging conventions.
 
-Example pattern only; adapt imports and fixtures to the repository:
+Example pattern only; adapt imports, page names, and data keys to the repository:
 
 ```ts
-import { test, expect } from '../../fixtures/pageFixtures';
+import { test, expect } from '../../../fixtures/pageFixtures';
+import ticketData from '../../../testdata/<JIRA-KEY>.json';
 
-test('User can complete the requested flow', async ({ homePage, loginPage }) => {
-  await test.step('Navigate to the required page', async () => {
-    await homePage.navigate();
+const tc01Data = ticketData['<JIRA-KEY>'].find((entry) => entry.tcId === 'TC-01');
+
+test.describe('TC-01 — <title>', () => {
+  test.beforeEach(async ({ loginPage }) => {
+    await loginPage.open();
   });
 
-  await test.step('Perform the requested action', async () => {
-    await loginPage.performRequiredAction();
-  });
+  test('TC-01 — <title> @regression @<JIRA-KEY> @TC-01', async ({ loginPage }) => {
+    if (!tc01Data) {
+      throw new Error('TC-01 test data is missing from testdata/<JIRA-KEY>.json');
+    }
 
-  await test.step('Verify the expected result', async () => {
-    await expect(loginPage.successMessage).toBeVisible();
+    await test.step('Perform the requested action', async () => {
+      await loginPage.performRequiredAction(tc01Data.username, tc01Data.password);
+    });
+
+    await test.step('Verify the expected result', async () => {
+      await expect(loginPage.successMessage).toBeVisible();
+    });
   });
 });
 ```
 
-The example is illustrative. Do not assume these page classes or methods exist.
+The example is illustrative. Do not assume these page classes, methods, or data keys exist.
 
 ## Step 8 — Execute and validate
 
@@ -398,9 +442,12 @@ Never change application behavior to accommodate a faulty test.
 
 Follow the repository's conventions. Common practices include:
 
-- Import `test` and `expect` from the custom fixture module when required by the project.
+- Import `test` and `expect` from the custom fixture module and inject Page Object fixtures as parameters; never instantiate Page Objects directly in a spec.
+- Use Playwright hooks (`test.beforeEach` / `test.afterEach`, and `beforeAll` / `afterAll` where appropriate) for shared setup and teardown that genuinely belongs to the spec.
 - Use descriptive test titles.
 - Use only the fixtures needed by a test.
+- Load test data from `testdata/<JIRA-KEY>.json`; do not embed test data in specs or `.ts` data files.
+- Place reviewed STLC Web specs at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` and API specs at `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts`.
 - Group meaningful flow sections with `test.step()`.
 - Use fixed or generated data through the existing test-data helpers.
 - Use web-first assertions such as `toBeVisible()`, `toHaveText()`, and `toHaveURL()`.
@@ -413,17 +460,17 @@ If the project uses tags such as `@smoke`, `@sanity`, or `@regression`, preserve
 
 # 9. Page Object class conventions
 
-When creating a Page Object, follow the project's established style. A common TypeScript pattern is:
+When creating a Page Object in the baseline framework, create `pages/BasePage.ts` first (shared navigation and helpers) and extend it from every Page Object. Follow the project's established style. A common TypeScript pattern is:
 
 ```ts
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class ExamplePage {
-  private readonly page: Page;
+export class ExamplePage extends BasePage {
   private readonly submitButton: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.submitButton = page.getByRole('button', { name: 'Submit' });
   }
 
@@ -438,6 +485,7 @@ export class ExamplePage {
 
 Guidelines:
 
+- Extend the project's `BasePage` (`pages/BasePage.ts`) and call `super(page)` in the constructor; keep shared navigation and helper methods in `BasePage`.
 - Use a class name matching the file name.
 - Keep the `Page` and locators appropriately encapsulated.
 - Prefer `Locator` fields for repeated page-specific elements.
@@ -453,11 +501,14 @@ Do not copy this template blindly if the repository uses a different sound conve
 
 # 10. Custom fixture conventions
 
-When the project uses custom Page Object fixtures:
+Custom Page Object fixtures are required in the baseline framework (Section 3.5). When the project uses custom Page Object fixtures:
 
 - Extend `test` from `@playwright/test` using `base.extend`.
 - Define a fixture type mapping fixture names to Page Object types.
 - Instantiate Page Objects using the Playwright-provided `page`.
+- Export both `test` and `expect` from the fixture module and import them from there in every spec; inject Page Object fixtures as test parameters.
+- Never instantiate Page Objects directly inside a spec when a custom fixture module exists.
+- Use Playwright hooks (`test.beforeEach` / `test.afterEach`) in specs for shared setup/teardown, or fixture setup where it belongs to the fixture lifecycle.
 - Navigate in a fixture only when that matches the project's lifecycle design.
 - Avoid duplicating browser or page creation already managed by Playwright.
 - Re-export `expect` if that is the project's fixture-module convention.
@@ -574,6 +625,25 @@ Common test-data approaches include:
 - **External data:** JSON, CSV, or Excel files read through an existing data-reader utility.
 - **API payload builders:** reusable request payload builders where the project benefits from them.
 
+### Per-ticket JSON test data (required baseline)
+
+Store per-ticket test data as JSON at `testdata/<JIRA-KEY>.json`. The root object names its array with the Jira story key-number:
+
+```json
+{
+  "SCRUM-4": [
+    {
+      "tcId": "TC-01",
+      "dataIds": ["TD-01a"],
+      "username": "example-username",
+      "password": "example-password"
+    }
+  ]
+}
+```
+
+The values above are illustrative only. Each array entry must identify its reviewed test case (`tcId`) and contain the data mapped from that test case's `TD-xx` data sets. Never store test data in `.ts` or `.spec.ts` files and never create a `*.spec.ts` data file. Load the JSON through a TypeScript JSON import (`resolveJsonModule`) unless the project already has a data reader; create a utility data reader only when genuinely needed (Section 15).
+
 Before creating or modifying a helper:
 
 - Inspect existing implementations.
@@ -588,6 +658,8 @@ When the repository supplies per-test-case test data, use only the data mapped t
 Use only dependencies already present unless a new dependency is necessary and approved.
 
 # 15. General utility conventions
+
+Do not create a `utils/` folder in the initial framework. Add utilities later only when a genuinely reusable helper is needed by multiple specs or components (for example a shared data reader or authentication helper); do not create speculative helpers or abstraction layers.
 
 Utilities should be reusable and separated from test-specific orchestration.
 
@@ -729,6 +801,8 @@ Prefer:
 - Auto-waiting.
 - Web-first assertions.
 - Playwright-managed fixtures.
+- Custom fixtures injected into specs instead of direct Page Object instantiation.
+- Playwright hooks (`test.beforeEach` / `test.afterEach`, `beforeAll` / `afterAll`) for shared setup and teardown that genuinely belongs to the spec or worker.
 - Page Objects where useful.
 - `APIRequestContext` or the built-in `request` fixture for API testing.
 - Existing Playwright configuration.
@@ -740,6 +814,7 @@ Avoid:
 - Arbitrary hard-coded waits.
 - Duplicate browser/page/context creation.
 - Direct low-level browser management when Playwright fixtures already provide it.
+- Empty or decorative hooks, or duplicating setup in each test when a hook is appropriate.
 - Duplicated authentication logic.
 - Duplicated utility functions.
 - Tests that depend on execution order without a clear reason.
@@ -812,13 +887,15 @@ Scenario analysis
       ↓
 Application inspection
       ↓
-Page Objects
+Base Page (pages/BasePage.ts)
       ↓
-Custom fixtures (if required)
+Page Objects (extend Base Page)
       ↓
-Test data and utilities
+Custom fixtures (fixtures/pageFixtures.ts)
       ↓
-Web tests
+JSON test data (testdata/<JIRA-KEY>.json); utilities only if genuinely needed
+      ↓
+Web tests (fixture injection + hooks)
       ↓
 Execution and validation
 ```
@@ -834,7 +911,7 @@ Routes (if centralized)
       ↓
 Schemas (if required)
       ↓
-Test data and utilities
+JSON test data (testdata/<JIRA-KEY>.json); utilities only if genuinely needed
       ↓
 API tests
       ↓
@@ -886,6 +963,12 @@ If a required tool, environment, credential, application, or API is unavailable,
 Verify the applicable items:
 
 - Required files exist in the correct locations.
+- `pages/BasePage.ts` exists and every Page Object extends `BasePage`.
+- `fixtures/pageFixtures.ts` (or the project's custom fixture entry point) exports `test` and `expect`, registers the Page Object fixtures, and every spec imports from it and injects fixtures instead of instantiating Page Objects directly.
+- Playwright hooks (`test.beforeEach` / `test.afterEach`, etc.) are used where the spec has shared setup/teardown.
+- Spec files live at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` or `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts`.
+- Test data lives at `testdata/<JIRA-KEY>.json` with the Jira story key-number as the root array name; no test data is stored in `.ts` or `.spec.ts` files.
+- No `utils/` folder was created unless a genuinely reusable helper is required.
 - No unnecessary duplicate files were created.
 - Imports and paths are correct.
 - TypeScript types are correct.
@@ -936,6 +1019,9 @@ Do not loop indefinitely. If the issue depends on unavailable infrastructure, pe
 - Do not use arbitrary sleep timers as a substitute for correct synchronization.
 - Do not put test orchestration inside Page Objects.
 - Do not mix UI and API implementation responsibilities.
+- Do not store test data in `.ts` or `.spec.ts` files or create a `*.spec.ts` data file.
+- Do not instantiate Page Objects directly in specs where custom fixtures are required by the baseline.
+- Do not create a `utils/` folder in the initial framework or speculative utility helpers.
 - Do not add dependencies without a clear need and user approval.
 - Do not expose secrets.
 - Do not modify the application under test to make a test pass.
@@ -962,9 +1048,11 @@ A test passing once does not prove it is permanently free of flakiness. Report r
 
 | User asks for | Main workflow |
 |---|---|
-| New Web UI test | Sections 6–10, 23–27 |
-| New Page Object | Sections 7 and 9 |
+| New Web UI test | Sections 3.5, 6–10, 23–27 |
+| New framework baseline | Section 3.5 and Sections 24, 26 |
+| New Page Object | Sections 3.5, 7, and 9 |
 | Fixture update | Section 10 |
+| JSON test data | Section 14 |
 | Dynamic or data-driven test | Section 14 |
 | New API test | Sections 11–13 and 17 |
 | New API route | Section 12 |
