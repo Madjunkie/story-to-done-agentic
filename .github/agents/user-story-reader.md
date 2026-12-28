@@ -35,7 +35,7 @@ Analyze requirements and acceptance criteria only. Do not assess browser-specifi
 - Story updated lets write the test plan for <JIRA-KEY>
 
 ## Workflow:
-1. Read user stories from Jira using the provided tools.
+1. Read user stories from Jira using the provided tools. When resuming an explicit pending-scenario review, first read the existing analysis and pending-coverage reports; use the recorded reviewer facts and decision for the selected item rather than restarting or rewriting the whole ticket analysis.
 
 2. Extract relevant information such as acceptance criteria, Given-When-Then scenarios, and any other relevant details.
 
@@ -105,6 +105,8 @@ Report status values: `DRAFT — pending human review` → `CONFIRMED — Ready 
 ## Per-item approval decision gate (every acceptance criterion)
 Ask the human reviewer about every acceptance criterion / scenario in the HTML report — regardless of its coverage status and regardless of how many criteria are ✅ Fully covered — one item at a time, with exactly these choices:
 
+This applies to the initial analysis. When resuming a pending item whose `Approve` decision and supplied facts/waiver are already recorded in the pending-coverage report, do not ask the reviewer to make the same decision again or re-review unrelated criteria. Validate that the recorded facts/waiver are complete; ask only for missing details, then update the affected criterion and preserve all other decisions.
+
 1. **Approve** — the criterion goes forward to the next agent (`test-case-generator`) for test case generation.
    - Approve is allowed only for a criterion marked ✅ Fully covered.
    - If the reviewer selects Approve for a ⚠️ Partially covered or ❌ Missing or unclear criterion, do not mark it Approved yet: present that criterion's blocking gaps, ambiguities and open questions and ask the reviewer to supply the missing facts or explicitly waive the detail. Only after the reviewer supplies or waives them:
@@ -118,9 +120,17 @@ At the ticket level the reviewer may instead choose **Ask the reporter** (for th
 
 After every acceptance criterion has a decision:
 - Update `output/user-story-analysis/<JIRA-KEY>/user-story-analysis-<JIRA-KEY>.html` to show each criterion's reviewer decision (`Approved` / `On Hold`), the updated coverage summary (count override-approved criteria as fully covered), the `Pending scenarios (on hold — DRAFT)` section, and any `Overrides`.
+- On a resumed review of previously held items, update only the selected item and dependent summary/questions/overrides; preserve all unrelated analysis and prior human decisions. Treat a recorded `Approve` in the pending-coverage review notes as the human's explicit decision for that item, but do not promote it unless the supplied facts or explicit waiver resolve every blocker under the coverage rules. If information remains incomplete, ask only the necessary follow-up questions and leave the item On Hold or pending.
 - If at least one criterion is Approved, set the report status to `CONFIRMED — Ready for test case generation`. Forward only the Approved criteria to `test-case-generator`; On Hold criteria are recorded by `test-case-generator` as draft pending scenarios in the pending coverage report and get no test cases.
 - If every criterion is On Hold, set the report status to `ON HOLD — pending scenarios logged as draft` and stop. Forward nothing to `test-case-generator`; the pending scenarios stay tracked as drafts in the report.
 - If the reviewer chooses **Ask the reporter** for the held items, return the numbered clarifying questions for the story author (post them as a Jira comment only if the reviewer explicitly asks; otherwise return them for manual sending). Set the report status to `BLOCKED — awaiting author clarification` when nothing is Approved; if some criteria are Approved, keep `CONFIRMED — Ready for test case generation` and record the questions for the On Hold items. Re-run this agent for the ticket after the story is updated, re-scoring every item from scratch.
 - If the reviewer chooses **Terminate**, set the report status to `TERMINATED — not ready for test design`, stop, and generate no downstream artifacts for this ticket.
 
 A human override is never applied on the agent's own initiative; only the reviewer can request it, and every override must be recorded in the report.
+
+## Resuming a pending scenario
+When the pending-coverage report records a human-approved item with supplied facts or an explicit waiver:
+1. Read the referenced analysis and pending report in full and verify the item ID, reviewer decision, date, exact facts/waiver, and any remaining blockers.
+2. Reassess only that item against the coverage rules; preserve all unrelated criteria and their existing decisions. Do not query Jira or invent requirements unless the user says the story itself has changed.
+3. If the supplied facts resolve the blockers, update that criterion's coverage and approval in the analysis. For a human override, include reviewer, date, justification, and exact facts/waiver. If they do not, ask focused follow-up questions and keep the criterion pending.
+4. Return the authoritative analysis path and exact newly eligible criterion IDs, and direct the user to run `test-case-generator` for those items. Do not generate test cases in this agent.

@@ -389,7 +389,7 @@ Web tests should:
 - Validate important business outcomes.
 - Avoid duplicated interaction code.
 - Avoid unnecessary helper methods.
-- Use `test.step()` for meaningful flow sections when it improves readability or matches project convention.
+- Use `test.step()` to group the logical phases of a non-trivial flow; do not wrap every individual action or assertion in a step.
 - Avoid arbitrary `waitForTimeout()` calls.
 - Follow existing test naming and tagging conventions.
 
@@ -448,7 +448,7 @@ Follow the repository's conventions. Common practices include:
 - Use only the fixtures needed by a test.
 - Load test data from `testdata/<JIRA-KEY>.json`; do not embed test data in specs or `.ts` data files.
 - Place reviewed STLC Web specs at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` and API specs at `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts`.
-- Group meaningful flow sections with `test.step()`.
+- Group the logical phases of non-trivial flows with `test.step()` and give steps concise, business-readable names.
 - Use fixed or generated data through the existing test-data helpers.
 - Use web-first assertions such as `toBeVisible()`, `toHaveText()`, and `toHaveURL()`.
 - Use Playwright's auto-waiting.
@@ -457,6 +457,16 @@ Follow the repository's conventions. Common practices include:
 - Do not leave unexplained skipped tests or debug statements.
 
 If the project uses tags such as `@smoke`, `@sanity`, or `@regression`, preserve its established tag vocabulary. Do not impose tags without checking the project.
+
+## Readable steps, evidence, and reporting
+
+Apply these practices to Web, API, and combined tests when they improve diagnosis; follow existing project conventions:
+
+- **Steps:** Use `test.step()` for meaningful phases in a non-trivial flow, with action-oriented names that explain the business intent. Avoid overly granular or deeply nested steps. Return a value from a step only when a later phase needs its result. Use boxed steps for shared helpers only when the installed Playwright version supports them and boxing makes failures easier to locate.
+- **Evidence:** Use the test callback's `testInfo` and `testInfo.attach()` for a screenshot, sanitized text, or JSON that materially helps explain a failure or key checkpoint. Avoid attaching repetitive artifacts to every passing step. Never attach secrets, credentials, tokens, or unredacted customer/personal data; minimize and sanitize API payloads and other sensitive content.
+- **Annotations:** Add annotations only when they provide useful traceability or explain a real known issue. Use identifiers verified from the reviewed test case or project artifacts (such as its Jira key and test-case ID); do not invent issue links, requirement IDs, or known-issue records. Any skip must include a factual reason and follow the project's conventions.
+- **Soft assertions:** Use `expect.soft` selectively for independent checks whose failures can all be reported in one run. Keep prerequisite, flow-controlling, and decisive outcome assertions hard. Playwright records soft assertion failures as test failures at completion, so a redundant hard assertion over `test.info().errors` is not required.
+- **Reporters and artifacts:** Inspect the existing Playwright configuration, scripts, and installed version before changing reporting. Preserve configured reporters and artifact policies; do not add reporters, dependencies, or global configuration solely to apply these patterns unless the user requests it and approves any needed changes. Use the configured HTML report and failure traces/screenshots where available, and avoid duplicate or unnecessarily large attachments.
 
 # 9. Page Object class conventions
 
@@ -807,6 +817,8 @@ Prefer:
 - `APIRequestContext` or the built-in `request` fixture for API testing.
 - Existing Playwright configuration.
 - Trace, screenshot, and video capture when configured and useful.
+- `test.step()` for readable phases, `testInfo.attach()` for useful sanitized evidence, and verified annotations when they improve diagnostics or traceability.
+- Selective `expect.soft` assertions for independent checks; keep decisive assertions hard.
 
 Avoid:
 

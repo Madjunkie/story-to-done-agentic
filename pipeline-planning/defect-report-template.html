@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Defect draft — &lt;JIRA-KEY&gt;</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b4d; background: #f7f8f9; }
+    body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; }
+    main { background: #fff; border: 1px solid #dfe1e6; border-radius: 8px; padding: 1.5rem; }
+    h1, h2 { line-height: 1.25; }
+    section { border-top: 1px solid #dfe1e6; margin-top: 1.5rem; padding-top: 1rem; }
+    dt { font-weight: 650; margin-top: .75rem; }
+    dd { margin-left: 0; overflow-wrap: anywhere; }
+    .status { background: #fff7d6; border-radius: 4px; display: inline-block; padding: .25rem .5rem; }
+    .approval { border: 1px solid #ffab00; border-radius: 6px; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Defect proposal — &lt;JIRA-KEY&gt;</h1>
+      <p class="status">DRAFT — pending human approval</p>
+      <dl>
+        <dt>Source story</dt><dd>&lt;verified Jira key, title, and URL from MCP&gt;</dd>
+        <dt>Execution run</dt><dd>&lt;run ID and timestamp&gt;</dd>
+        <dt>Local defect ID</dt><dd>&lt;DEF-xx&gt;</dd>
+        <dt>Related reviewed test / acceptance criterion</dt><dd>&lt;TC-ID / AC-ID&gt;</dd>
+      </dl>
+    </header>
+
+    <section>
+      <h2>Proposed Jira Bug</h2>
+      <dl>
+        <dt>Summary</dt><dd>&lt;[JIRA-KEY][TC-ID] concise defect summary&gt;</dd>
+        <dt>Environment</dt><dd>&lt;verified environment or Unknown&gt;</dd>
+        <dt>Preconditions and steps</dt><dd>&lt;from reviewed test case&gt;</dd>
+        <dt>Expected behavior</dt><dd>&lt;from reviewed test case / approved criterion&gt;</dd>
+        <dt>Observed actual behavior</dt><dd>&lt;from execution evidence&gt;</dd>
+        <dt>Evidence</dt><dd>&lt;existing artifact paths and relevant excerpts&gt;</dd>
+        <dt>RCA category and hypothesis</dt><dd>&lt;RCA category, hypothesis, confidence, evidence&gt;</dd>
+        <dt>Recommended next action</dt><dd>&lt;evidence-based action&gt;</dd>
+        <dt>Proposed Jira link</dt><dd>&lt;blocks | relates to; direction and rationale&gt;</dd>
+      </dl>
+    </section>
+
+    <section class="approval">
+      <h2>Human approval</h2>
+      <p>Decision: Pending</p>
+      <p>Approve &amp; Publish / Request changes / Reject</p>
+      <p>No Jira issue or issue link is created before explicit approval of this exact proposal.</p>
+    </section>
+
+    <section>
+      <h2>Publication record</h2>
+      <dl>
+        <dt>Jira Bug</dt><dd>Not created</dd>
+        <dt>Jira Bug URL</dt><dd>Not created</dd>
+        <dt>Story relationship</dt><dd>Not linked</dd>
+        <dt>Publication status</dt><dd>Not published</dd>
+      </dl>
+    </section>
+
+    <footer><p>Audit record for this Jira story. This report is saved locally and is not committed to Git.</p></footer>
+  </main>
+</body>
+</html>
