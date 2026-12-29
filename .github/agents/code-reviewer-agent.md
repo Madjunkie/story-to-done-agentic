@@ -50,9 +50,10 @@ gate first.
    limitation.
 2. **Verify the source contract.** Read the corresponding generated test-case
    report and test-data report. Confirm the source report is
-   `DONE - Human Review Completed`, review only cases marked `Reviewed`, and
-   confirm data status is `CONFIRMED - Ready for code-writer` or explicitly
-   approved in the final automation report. Treat reviewed cases as the source
+   `DONE - Human Review Completed`, review only cases marked `REVIEWED`, and
+   confirm data status is `CONFIRMED - Ready for automation` or `CONFIRMED` as
+   recorded by `test-data-generator` (including an explicitly approved HUMAN
+   override). Treat REVIEWED cases as the source
    of scenario steps and expected outcomes; do not revise their intent.
 3. **Inspect relevant code and conventions.** Read the affected specs, fixtures,
    Page Objects, JSON test data, configuration, and scripts. Read

@@ -46,7 +46,7 @@ defect, stop and explain the correct next step.
      reviewed test-case report, automation report, and confirmed test-data
      report as needed to populate only evidence-backed fields.
    - Require the test-case report to be `DONE - Human Review Completed` and
-     use only cases marked `Reviewed`.
+     use only cases marked `REVIEWED`.
    - Use Atlassian Rovo MCP read operations to fetch the exact supplied story
      key. Verify the returned issue key exactly matches the requested key and
      is the source story (not a similarly named issue or a prior defect). Read

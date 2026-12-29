@@ -11,14 +11,34 @@ This skill is the technical source of truth for AI-assisted Playwright + TypeScr
 
 This skill is project-independent. Reuse it across repositories, but adapt to each repository's actual structure and conventions.
 
+Test-data, credential, environment-ownership, and execution-governance decisions
+are governed separately by `.github/skills/test-data-governance/SKILL.md`.
+Playwright automation must:
+
+- defer `.env` creation and maintenance to `playwright-automation-engineer`
+  under the governance skill; `test-data-generator` remains read-only for `.env`;
+- load `.env` from the automation project root without exposing resolved values;
+- use environment-variable references in JSON and HTML reports;
+- never include actual secrets in source code or reports;
+- consume the human decision and recorded status for each reviewed test case
+  independently; never independently approve or alter test data;
+- use clearly identified data-provider placeholders and `test.skip` or equivalent
+  guards for unavailable required data;
+- keep test-case, test-data, environment, automation, and execution statuses
+  independent;
+- execute Playwright tests only after the human explicitly selects
+  `YES - Execute Playwright tests` for that execution request; script
+  generation, `.env` creation, credential confirmation, and test-data approval
+  are not execution approval.
+
 ### STLC repository integration (this repository)
 
 When this skill is used by the `playwright-automation-engineer` agent in this STLC repository:
 
-- The scenario source is the human-reviewed test cases (`Status: Reviewed`) in `output/generated-test-cases/<JIRA-KEY>/generated-test-cases-<JIRA-KEY>.html`.
-- Test inputs come from `output/test-data/<JIRA-KEY>/test-data-<JIRA-KEY>.html`.
-- Automate only `Status: Reviewed` test cases — never generate, alter, or automate Draft, Pending, Rejected, excluded, or otherwise unreviewed test cases.
-- This skill defines only the technical standard for Playwright and TypeScript implementation; the agent definition controls the STLC workflow and human review gates.
+- The scenario source is the human-reviewed test cases (`Status: REVIEWED`) in `output/generated-test-cases/<JIRA-KEY>/generated-test-cases-<JIRA-KEY>.html`.
+- Test inputs come from `output/test-data/<JIRA-KEY>/test-data-<JIRA-KEY>.html`; `test-data-generator` owns the test-data report and its approval statuses. Re-run `test-data-generator` after automation for data updates and revalidate the affected automation.
+- Automate only `Status: REVIEWED` test cases — never generate, alter, or automate `AWAITING REVIEW`, `REJECTED`, excluded, On Hold, or otherwise unreviewed test cases.
+- This skill defines only the technical standard for Playwright and TypeScript implementation; the agent definition and `test-data-governance` control the STLC workflow, human review gates, pre-execution validation, and execution approval.
 - Every generated or extended framework must implement the required baseline in Section 3.5: a Base Page, custom fixtures injected into specs, Playwright hooks, specs at `tests/web/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts` and `tests/api/<JIRA-KEY>/<JIRA-KEY>_tcNN.spec.ts`, and JSON test data at `testdata/<JIRA-KEY>.json` keyed by the Jira story key-number array. Do not create `utils/` in the initial framework.
 
 ### Supported automation layers
@@ -47,7 +67,7 @@ For every user request, the agent must:
 6. Create or update only the components that are genuinely needed.
 7. Follow the project's architecture and the dependency order in this skill.
 8. Generate readable, maintainable tests with meaningful assertions.
-9. Execute and validate the implementation when the environment permits.
+9. Validate the implementation with non-executing technical checks; execute and validate tests only after explicit human execution approval per `test-data-governance` and the agent workflow.
 10. Fix actual defects without introducing unrelated changes.
 11. Report completed work and any remaining blockers accurately.
 
@@ -424,9 +444,15 @@ test.describe('TC-01 — <title>', () => {
 
 The example is illustrative. Do not assume these page classes, methods, or data keys exist.
 
-## Step 8 — Execute and validate
+## Step 8 — Validate and execute
 
-Run the narrowest relevant test first. If it fails:
+Validate the technical implementation first with non-executing checks supported
+by the project (for example `npx tsc --noEmit` and
+`npx playwright test --list`). Do not execute Playwright tests until
+`test-data-governance` pre-execution validation passes and the human explicitly
+selects `YES - Execute Playwright tests` for that execution request in the
+agent workflow. After approval, run the narrowest relevant test first. If it
+fails:
 
 - Read the complete error and stack trace.
 - Determine whether the cause is a locator, application behavior, test data, fixture, Page Object, configuration, dependency, or environment issue.
@@ -434,7 +460,9 @@ Run the narrowest relevant test first. If it fails:
 - Rerun the affected test.
 - Avoid unrelated changes.
 
-Never change application behavior to accommodate a faulty test.
+Never change application behavior to accommodate a faulty test. Pending-data
+tests must remain guarded and unexecuted until their data is supplied,
+validated, and explicitly approved.
 
 ---
 
@@ -645,14 +673,55 @@ Store per-ticket test data as JSON at `testdata/<JIRA-KEY>.json`. The root objec
     {
       "tcId": "TC-01",
       "dataIds": ["TD-01a"],
-      "username": "example-username",
-      "password": "example-password"
+      "usernameEnv": "QA_ADMIN_USERNAME",
+      "passwordEnv": "QA_ADMIN_PASSWORD"
     }
   ]
 }
 ```
 
-The values above are illustrative only. Each array entry must identify its reviewed test case (`tcId`) and contain the data mapped from that test case's `TD-xx` data sets. Never store test data in `.ts` or `.spec.ts` files and never create a `*.spec.ts` data file. Load the JSON through a TypeScript JSON import (`resolveJsonModule`) unless the project already has a data reader; create a utility data reader only when genuinely needed (Section 15).
+The values above are illustrative only; record environment-variable names or
+references, never resolved secret values. Each array entry must identify its
+reviewed test case (`tcId`) and contain the data or references mapped from that
+test case's `TD-xx` data sets. Never store test data in `.ts` or `.spec.ts`
+files and never create a `*.spec.ts` data file. Load the JSON through a
+TypeScript JSON import (`resolveJsonModule`) unless the project already has a
+data reader; create a utility data reader only when genuinely needed
+(Section 15).
+
+### Data-provider implementation
+
+- Reuse the project's existing data-provider architecture or the baseline JSON
+  loader described above; do not introduce a parallel abstraction.
+- Map each reviewed test case's `tcId` and `TD-xx` data sets to its spec and
+  preserve existing approved mappings.
+- For `ENV` data, store only the environment-variable name/reference and
+  resolve it at runtime from environment configuration (for example
+  `process.env` or the project's existing config loader). Never copy resolved
+  secret values into JSON, source code, logs, reports, or chat.
+- Keep a clearly identified data-provider placeholder for `TEST DATA PENDING`
+  test cases. Do not populate it with invented substitute values.
+- The provider consumes the recorded per-test-case human decision; it must not
+  approve or alter test-data statuses. Status approval belongs to
+  `test-data-generator` under `test-data-governance`.
+
+### Pending-data test behavior
+
+- Generate a pending-data script only when the human selected
+  **Proceed with automation - Test Data Pending** and
+  `test-data-generator` recorded `TEST DATA PENDING` for that test case.
+- Use a clearly identified data-provider placeholder and keep the test separate
+  from executable tests using the project's existing convention or a factual
+  `test.skip` / fixture guard with reason `TEST DATA PENDING`.
+- Never invent values, never execute the affected test, and never report it as
+  passed; its automation status remains `AUTOMATION BLOCKED - DATA REQUIRED`.
+- Pending tests must still not break non-executing technical checks such as
+  typechecking or test listing; eligible tests with confirmed data remain
+  preparable.
+- After the data is supplied, validated, and explicitly approved by
+  `test-data-generator` and handed off, update only the affected data
+  provider/script, revalidate the affected automation, and keep execution
+  separately gated.
 
 Before creating or modifying a helper:
 
@@ -663,7 +732,13 @@ Before creating or modifying a helper:
 - Make tests deterministic where possible.
 - Avoid exposing secrets in data files or reports.
 
-When the repository supplies per-test-case test data, use only the data mapped to the test case being automated. Never treat draft, unapproved, or LLM-drafted data as confirmed. If required data is missing, follow the repository's human decision gate: either draft the data with every assumption clearly labeled and left unconfirmed, or script without invented values, mark the affected tests `Test Data Pending`, and document exactly which data must be supplied later.
+When the repository supplies per-test-case test data, use only the data mapped
+to the test case being automated and only with its recorded approval status.
+Never treat `DRAFT`, `AWAITING HUMAN APPROVAL`,
+`UPDATED - Awaiting validation`, unapproved, or LLM-drafted data as confirmed.
+If required data is missing or unapproved, stop the affected work and direct
+the user to `test-data-generator`; follow the recorded per-test-case human
+decision. Do not draft substitute test data in this enforceable workflow.
 
 Use only dependencies already present unless a new dependency is necessary and approved.
 
@@ -718,10 +793,23 @@ Rules:
 - Reuse existing variable names.
 - Do not create duplicate configuration sources.
 - Never hard-code secrets in tests, routes, schemas, utilities, or committed files.
-- Never print secrets in terminal output, logs, reports, or chat.
-- Do not expose the contents of `.env` when inspecting configuration; inspect variable names or redact values.
-- Do not create or modify `.env` values without the user's direction.
-- Ensure `.env` is appropriately excluded from version control.
+- Never print or log secrets; do not expose `.env` contents when inspecting configuration; inspect variable names or redact values.
+- Under `test-data-governance`, `playwright-automation-engineer` is the sole
+  owner of `.env` and `.env.example` creation/maintenance:
+  - if `.env` is missing, create it at the automation project root with only
+    keys required by the actual application and framework, leaving secret
+    values empty; never invent credentials;
+  - if `.env` exists, preserve every existing value, add only missing required
+    keys as empty values, and never overwrite populated values;
+  - maintain `.env.example` with placeholders only;
+  - ensure `.env` and environment-specific secret files are ignored by
+    `.gitignore` while preserving existing rules;
+  - never populate secret values; the human populates actual values locally;
+  - `test-data-generator` is read-only for `.env` and must never create or
+    modify it.
+- Never claim an environment variable is configured merely because its name is
+  known; validate required keys and the non-production environment before
+  requesting execution approval.
 
 # 17. API test conventions
 
@@ -962,7 +1050,7 @@ For each user request:
 8. Implement foundational components first.
 9. Implement dependent components next.
 10. Create or update tests only after dependencies are ready.
-11. Execute the relevant tests and checks.
+11. Run relevant non-executing checks; execute tests only after explicit human execution approval per `test-data-governance` and the agent workflow.
 12. Diagnose actual failures.
 13. Apply targeted fixes.
 14. Rerun affected checks.
@@ -992,19 +1080,19 @@ Verify the applicable items:
 - No secrets are hard-coded or exposed.
 - No unintended configuration changes were introduced.
 - No unrelated files were modified.
-- No accidental `test.only`, debug code, or unexplained skipped tests remain.
+- No accidental `test.only`, debug code, or unexplained skipped tests remain; pending-data tests use factual `TEST DATA PENDING` guards and are never presented as executable or passed.
 - TypeScript compilation succeeds when the project supports it.
-- Relevant tests execute successfully when the environment permits.
+- Pre-execution validation in `test-data-governance` passes for the approved execution scope.
+- Playwright tests are executed only after explicit `YES - Execute Playwright tests` approval; approved tests execute successfully when the environment permits and actual results are reported truthfully.
 
-Possible checks, only when supported by the repository:
+Possible non-executing checks before execution approval, only when supported by the repository:
 
 ```bash
 npx tsc --noEmit
-npx playwright test <path-to-spec>
-npx playwright test
+npx playwright test --list
 ```
 
-Inspect `package.json` for project-specific scripts before choosing commands. Do not run a full suite unnecessarily when a focused test is sufficient.
+Inspect `package.json` for project-specific scripts before choosing commands. Run `npx playwright test <path-to-spec>` (or a focused suite command) only after explicit execution approval per `test-data-governance` and the agent workflow. Do not run a full suite unnecessarily when a focused test is sufficient.
 
 # 27. Iterative failure diagnosis
 
@@ -1022,8 +1110,12 @@ Do not loop indefinitely. If the issue depends on unavailable infrastructure, pe
 # 28. Strict do-not rules
 
 - Do not invent implementation details.
-- Do not automate test cases that are not `Status: Reviewed` in the repository's generated test-case report.
-- Do not treat draft, unapproved, or LLM-drafted test data as confirmed, and do not silently invent missing test data.
+- Do not automate test cases that are not `Status: REVIEWED` in the repository's generated test-case report.
+- Do not treat `DRAFT`, `AWAITING HUMAN APPROVAL`, `UPDATED - Awaiting validation`, unapproved, or LLM-drafted test data as confirmed, and do not silently invent missing test data.
+- Do not independently approve, overwrite, or alter test data or test-data statuses; do not edit the test-data report owned by `test-data-generator`.
+- Do not create or modify `.env` from the test-data side; only `playwright-automation-engineer` owns `.env`/`.env.example` key setup under `test-data-governance`, and the human populates secret values locally.
+- Do not execute Playwright tests without explicit `YES - Execute Playwright tests` approval for that execution request; script generation, `.env` creation, credential confirmation, and test-data approval are not execution approval.
+- Do not execute tests marked `TEST DATA PENDING` and do not report a generated-only, skipped, blocked, or unexecuted test as passed or executed.
 - Do not invent MCP server endpoints, credentials, or tool scopes.
 - Do not claim live inspection or execution that did not occur.
 - Do not create database-related files, configuration, code, tests, or documentation.
@@ -1049,8 +1141,7 @@ A task is complete when all applicable conditions are met:
 - Required dependencies and fixtures are correctly connected.
 - Locators and endpoints are grounded in evidence.
 - Tests contain meaningful assertions.
-- Relevant checks have been executed where possible.
-- Actual results and limitations are reported.
+- Technical checks have been run where possible; tests were executed only after explicit execution approval, and actual results and limitations are reported truthfully.
 - No unrelated or accidental changes remain.
 - The user receives a concise summary of created/modified files and commands/results.
 

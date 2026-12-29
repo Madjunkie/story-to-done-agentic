@@ -41,7 +41,7 @@ JSON is missing, unreadable, or inconsistent, stop and report the blocker.
    `test-summary-report-generator`. Report skipped tests as skipped, never
    passed.
 2. Read the reviewed test-case report and automation report. Require
-   `DONE - Human Review Completed` and use only cases marked `Reviewed`.
+   `DONE - Human Review Completed` and use only cases marked `REVIEWED`.
    Inspect the corresponding specs, confirmed test data when available, and
    requirement analysis when available. Read failure evidence (error/stack,
    screenshots, traces) only when its referenced files exist. Never infer
