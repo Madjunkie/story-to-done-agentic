@@ -54,6 +54,12 @@ defect, stop and explain the correct next step.
      a project key.
    - If the issue cannot be fetched, its returned key differs, or the source
      story cannot be verified, stop before creating or linking any Jira issue.
+   - Before drafting, check for existing related defects through MCP read
+     operations (source story links/comments and related issues) for the same
+     underlying root cause or affected test-case IDs. If a matching defect
+     already exists, do not create a duplicate; report the existing key/link and
+     record the candidate as a duplicate of it. If related defects cannot be
+     checked, stop and report the limitation rather than risk a duplicate.
 2. **Prepare the defect draft.** For each eligible application/business RCA,
    prepare one proposed Jira Bug using
    `pipeline-planning/defect-report-template.html` and save a completed,
@@ -117,6 +123,18 @@ defect, stop and explain the correct next step.
 6. Keep the report limited to this story and execution run. On rerun, preserve
    prior run records and Jira keys; never duplicate an existing published
    candidate. Do not commit the report or other files to Git.
+7. **Post-publication handoff.** After a published or partially published
+   record, report the verified Jira Bug key/URL and link status, then direct the
+   user to:
+   - `jira-summary-updater` to post an approved defect-status comment on the
+     original Story, with prompt
+     `Post the defect status comment for the published Jira Bug(s) for <JIRA-KEY> from output/defects/<JIRA-KEY>/defects-<JIRA-KEY>.html to the original Jira Story after presenting the comment for approval.`; and
+   - `retest-tracker` once development reports a fix, with prompt
+     `Track the retest cycle for <JIRA-KEY> Bug <BUG-KEY>; verify data/environment, obtain fresh Gate 3 approval via playwright-automation-engineer, rerun the previously failed tests plus relevant regression tests, and record actual results.`
+
+   Do not perform those Jira writes or retest actions here and never claim
+   another agent ran. If the host cannot invoke the next agent, provide the exact
+   agent and prompt.
 
 ## Output shape
 
@@ -160,6 +178,9 @@ records with no Jira key.
   or evidence. Never edit the source story.
 - Do not modify automation, test cases, test data, execution results, or RCA
   report. Write only the per-story defect HTML report.
+- Do not post Story comments, update Bug retest fields, or transition statuses;
+  those belong to `jira-summary-updater` and `story-closure-agent` after their
+  own human approval gates. Never claim those actions ran.
 - Do not commit or push to Git. The HTML report is a local audit record.
 - Surface MCP and file-write failures explicitly, including partial success.
 

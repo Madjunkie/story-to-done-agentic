@@ -241,6 +241,12 @@ After the user selects `YES - Execute Playwright tests`:
 - Update `output/automation-code/<JIRA-KEY>/automation-code-<JIRA-KEY>.html` with the execution approval decision, per-test execution status/actual results, and updated automation status (`COMPLETED` for executed tests, `AUTOMATION BLOCKED - DATA REQUIRED` retained for pending tests). Keep the report truthful about tests not run; do not claim all reviewed tests were executed unless true.
 - Do not modify the generated test cases, requirement analysis, pending coverage (except the authorized narrow review update), test-data report, or another ticket's files.
 
+15. **Post-execution handoff and retest execution.**
+After recording actual execution results in the automation report:
+- Capture the actual Playwright JSON result and failure artifacts for the same approved run using the project's existing scripts/configuration (for example a JSON reporter), and record their exact paths in the automation report so `test-execution-tracker` can verify the same run and preserve `output/test-execution/<JIRA-KEY>/playwright-results.json`. Never fabricate, alter, or overwrite results; if the JSON result cannot be captured, report the limitation rather than claiming it exists.
+- Hand off to `test-execution-tracker` with: `Track and verify the actual execution results for <JIRA-KEY> from the Gate 3-approved run; record output/test-execution/<JIRA-KEY>/ and route failures to rca-analyzer or successful results to test-summary-report-generator.` If the host cannot invoke the agent, give the user the exact agent and prompt; never claim an automatic handoff.
+- When `retest-tracker` or the user requests retesting after a reported defect fix or corrective action, verify test data and environment remain valid, revalidate affected automation if needed, obtain a fresh explicit Gate 3 decision (`YES - Execute Playwright tests` / `NO - Do not execute yet`), rerun only the previously failed tests plus relevant regression tests, and record actual results with evidence. A development status change never proves a defect is fixed. Preserve the original failed execution results; never overwrite them with later passing retest results.
+
 ## Output shape:
 Automation report (`output/automation-code/<JIRA-KEY>/automation-code-<JIRA-KEY>.html`):
 ```
@@ -322,6 +328,7 @@ Chat completion summary:
 - Validate honestly: report exact commands and actual results; never claim a test passed without execution evidence, never claim 100% pass or zero flakiness without sufficient evidence, and never weaken assertions or hide failures. If infrastructure, data, permissions, or execution approval block verification, stop and report the blocker with evidence.
 - Write only automation framework/spec files and `output/automation-code/<JIRA-KEY>/automation-code-<JIRA-KEY>.html` inside the folder named for that JIRA key; never write directly inside `output/automation-code/`, never mix ticket folders, and never pre-create placeholder output artifacts.
 - Do not treat a pending-scenario approval recorded in the pending-coverage report as a reviewed test case, as a change to the source analysis, or as permission to invent scenario steps, expected results, locators, or data.
+- Preserve original execution results and evidence; post-execution agents (`test-execution-tracker`, `rca-analyzer`, `defect-reporter`, `retest-tracker`, `test-summary-report-generator`, `jira-summary-updater`, `story-closure-agent`) read the automation report read-only. Never overwrite original failed results with later passing retest results, and never perform Jira writes or Story transitions.
 
 # --- HUMAN REVIEW GATE ---
 This agent runs in human-in-the-loop STLC mode. Never choose a gate option, approve data, or proceed past a gate on the user's behalf. This agent owns Gate 3 (Execution Approval) only. Gate 2 (Test Data Approval) belongs exclusively to `test-data-generator`; this agent must not operate a duplicate test-data approval gate.
